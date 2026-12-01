@@ -74,18 +74,21 @@ Introduction moves **Broad → Narrow** (posing the *Big Question*); Discussion 
 
 ---
 
-## 4. The Constructive 3-Part Limitations Formula (Authentic 2025–2026 Corpus)
+## 4. Strategic Limitations Law (Only `2–3` Major Scope Boundaries, Zero Minor Details, Zero Self-Sabotage)
 
-Never leave a reviewer-triggering limitation hanging bare! Structure EVERY limitation point as:
-> **[1. Candid Scope Boundary]** → **[2. Internal Mitigation / Contextual Cushion]** → **[3. Actionable Next-Step Resolution]**
+**Golden Selection Rule — Every Limitation MUST Pass BOTH Filters**:
+1. **High-Level & Important**: Address ONLY the **`2–3` biggest, naturally expected scope boundaries** (e.g., *prospective multi-centre clinical validation*, *generalizability across additional tumour types/regimens*, *future mechanistic dissection of an upstream step beyond the study's scope*).
+2. **Minimum Impact on Core Results Reliability (ZERO Self-Sabotage!)**: Frame limitations strictly as **external generalizability or next-stage extensions** — NEVER cast doubt on the internal validity of your main Results, and **NEVER volunteer minor technical/experimental details** (batch effects, capture sparsity, segmentation/registration tolerances, scanner heterogeneity, panel coverage, normalization tweaks, or tiny subgroup caveats — routine methodology belongs in **Methods**, NOT Limitations!).
 
-### Ranked Authentic Limitations Openers (`n = 627`)
-> **Anti-Stiffness Rule (`n = 1,401` CNS Discussions)**: Reserve `First, ... Second, ... Third, ...` for **at most ONE paragraph** across the entire Discussion (typically Limitations, or none at all); never repeat `First/Second/Third` across multiple Discussion paragraphs (`0.0%` in *Nat Commun*! Use thematic essay stems from `08` Scenario 25 & `16` Part 2.2).
-- `Our study has several limitations that warrant consideration.` / `Several limitations merit consideration.` / `Despite its comprehensive nature, our study has limitations.`
-- `First, although [cohort size / heterogeneity / retrospective design] limits [specific statistical power], we mitigated this by validating key associations across [external cohorts / orthogonal assays].`
-- `Second, while our mouse models establish causal necessity for [X], our human cohort data remain correlative; prospective clinical trials incorporating [longitudinal biopsies / pharmacodynamic readouts] will be required to confirm causality in patients.`
-- `Third, [spatial platform / gene panel] lacked coverage of [specific markers / full transcriptome]; emerging whole-transcriptome spatial technologies will allow finer resolution of [rare subsets].`
-- `Finally, we cannot rule out the possibility that [alternative receptor / systemic host factor / off-target effect] also contributes to [phenotype], which warrants further investigation using [genetic/structural approach].`
+Structure each of the `2–3` points with the **3-Part Constructive Formula**:
+> **[1. High-Level Scope Boundary]** → **[2. Internal Mitigation / Existing Validation]** → **[3. Actionable Next-Stage Study]**
+
+### Authentic Strategic Limitations Stems (`n = 627`; Keep to `2–3` Points Max!)
+> **Anti-Stiffness Rule (`n = 1,401` CNS Discussions)**: Reserve `First, ... Second, ...` for **at most ONE paragraph** across the entire Discussion (typically Limitations, or weave organically without numbering); never repeat `First/Second/Third` across multiple Discussion paragraphs (`0.0%` in *Nat Commun*!).
+- `Our study has several limitations that warrant consideration.` / `Several limitations of scope merit note.`
+- **Point 1 (Retrospective / Prospective Clinical Translation)**: `Although our clinical analyses were retrospective, the core association replicated consistently across independent external cohorts; prospective biomarker-stratified clinical trials will be needed to establish clinical utility.`
+- **Point 2 (Preclinical-to-Human / Mechanistic Extension)**: `While our functional models establish causal necessity for [X] in vivo, longitudinal pharmacodynamic biopsies in treated patients will be required to confirm target engagement clinically.`
+- **Point 3 (Optional — Cross-Cancer / Upstream Horizon)**: `Finally, whether this axis operates identically across [other tumour lineages / combination regimens] warrants dedicated investigation in future pan-cancer cohorts.`
 
 ### Block 5 — Forward-Looking Closing Stems
 - `Looking ahead, integrating [our framework/signature] into prospective adaptive clinical trials will be essential to translate these insights into improved patient outcomes.`

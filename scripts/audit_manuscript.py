@@ -1321,6 +1321,29 @@ def audit_discussion(text: str, spec: dict, journal: str):
     d_glitch = re.findall(r"\b(two-batch\s+\w+\s+RNA-seq|sparse\s+\d+[- ]?(?:µm|μm|um)|library-batch|multi-scanner)\b", d_plain, re.I)
     if d_glitch:
         findings.append(("WARN", f"Minor wet-lab/assay housekeeping glitch(es) in Discussion ({d_glitch[:4]}; 0.00% of 1,464 CNS Discussions). Focus Discussion Limitations on biological, mechanistic & clinical scope rather than library-batch or scanner housekeeping!"))
+    # Strategic Limitations Guard: only 2-3 high-level scope boundaries with minimal impact on core Results reliability (zero minor technical details, zero 4+ laundry list, zero self-sabotage!)
+    lim_paras = [p for p in paras if re.search(r"\b(limitation|limitations of|several limitations|caveat)\b", p, re.I)]
+    m_lim_sec = re.search(r"(?im)^#{1,4}\s*limitations\b[^\n]*\n(.+?)(?:\n#{1,4}\s|\Z)", text, re.S)
+    if m_lim_sec:
+        lim_paras.append(m_lim_sec.group(1).strip())
+    if lim_paras:
+        lim_txt = re.sub(r"\$\^\{[^}]+\}\$|\$_\{[^}]+\}\$|\*\*|\*|`", "", "\n".join(lim_paras))
+        lim_tech = sorted(set(re.findall(
+            r"\b(capture\s+sparsity|sequencing\s+depth|segmentation\s+(?:error|accuracy|tolerance)|registration\s+(?:error|drift|residual)|"
+            r"batch\s+effects?|scanner\s+(?:variation|heterogeneity|seams?)|panel\s+coverage|limited\s+gene\s+panel|manual\s+(?:roi|segmentation|annotation)|"
+            r"hyperparameter|normalization\s+choice|dropout\s+rate|ambient\s+rna)\b",
+            lim_txt, re.I,
+        )))
+        if lim_tech:
+            findings.append(("WARN", f"Minor technical/assay detail(s) inside Limitations ({lim_tech[:4]}). Keep Limitations strictly to 2-3 high-level scope boundaries (prospective validation, cross-cancer/mechanistic extension) with minimal impact on core Results reliability; move technical details to Methods (references/04 §4)!"))
+        lim_sabotage = re.findall(
+            r"\b(may\s+not\s+be\s+reliable|limits?\s+(?:the\s+)?(?:reliability|confidence\s+in\s+our)|may\s+(?:bias|compromise|undermine)\s+(?:our\s+)?(?:main|core|primary)|preliminary\s+nature\s+of\s+our\s+(?:findings|results)|cannot\s+exclude\s+confounding\s+in\s+our\s+(?:main|primary))\b",
+            lim_txt, re.I,
+        )
+        if lim_sabotage:
+            findings.append(("WARN", f"Self-sabotaging wording inside Limitations ({lim_sabotage[:3]}). Frame limitations strictly as external scope boundaries (mitigated internally + resolved in future studies) without undermining the reliability of core Results (references/04 §4)!"))
+        if re.search(r"\bThird,", lim_txt) and re.search(r"\b(Fourth,|Finally,)", lim_txt):
+            findings.append(("WARN", "Over-enumerated Limitations laundry list (>=4 itemized caveats detected). Keep Limitations lean at 2-3 highest-level scope boundaries that least affect core Results reliability (references/04 §4)."))
     d_badges = re.findall(r"\b(zero-conflict|zero-retraining|zero-stroma|single-backbone|native\s+\d+[- ]?(?:µm|μm|um)|pure\s+[A-Z][A-Z0-9\-]{2,}|held-out\s+temporal)\b", d_plain, re.I)
     if len(d_badges) >= 2:
         findings.append(("WARN", f"Engineering/platform qualifier badges in Discussion ({len(d_badges)} hits: {sorted(set(x.lower() for x in d_badges))[:5]}); elevate into plain biological & clinical prose!"))
