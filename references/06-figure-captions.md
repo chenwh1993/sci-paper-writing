@@ -57,6 +57,19 @@ Empirically calibrated from 2,091 main figures and 892 Extended Data figures acr
      - **Unrounded 6–8 digit raw cell/bin counts** (`248,512 nuclei`, `15,402,118 cells` — `0.00%`!) → report biological `n` (patients/tumours/slides) or rounded scale (`~250,000 nuclei`)!
      - **Algorithmic boilerplate & raw intermediate counts** (`Jaccard consensus heatmap of 150 NMF`, `Unbiased 12 × 12 heterotypic proximity matrix at 50 µm` — `0.00%`!) → write clean visual biology: **`Heatmap of pairwise gene-set similarity defining ten consensus malignant programmes`** / **`Heatmap of spatial proximity between major cell lineages (n = 36 tumours)`**!
      - **Raw patient/specimen IDs & defensive engineering badges** (`(pt01, top)`, `(pt08-pre)`, `zero-conflict`, `locked`, `unseen`, `pure ModelX`, `single-backbone` — **`0.00%`** in 1,421 CNS captions!) → write **`a responder (top) and a non-responder (bottom)`**, **`multiplex imaging`**, **`independent validation`**, and keep sample IDs in Source Data / Supplementary Table 1!
+6. **Show What Is Plotted — NEVER Narrate Results or Outcomes in Panel Descriptions (`n = 24,447` Real CNS Captions!)**:
+   - Empirically across **`24,447` published CNS figure captions** (*Nature*, *Nat Cancer*, *Nat Commun*, *Nat Med*, *Cell*, *Cancer Cell*, *Immunity*, *Science*), **`97.9%`** contain **ZERO result-finding/conclusion narration** in their panel descriptions (`a, b, c...`), and **`99.67%`** contain **ZERO inline effect-size outcomes** (`AUC =`, `HR =`, `OR =`, `ρ =`)!
+   - **Strict Division of Labor**:
+     - **Bold Figure Title ONLY** may state a concise 1-line biological takeaway (or compact NP in *Nature* `72%`).
+     - **Panel Descriptions (`a, b, c...`) MUST describe ONLY what is displayed and how to read it**: plot type, plotted variables/axes, compared groups/conditions, visual encodings (colour, size, shape, dashed lines), sample size `n` + biological unit, boxplot/error-bar anatomy, statistical test + sidedness, and verified scale bar.
+     - **STRICTLY FORBIDDEN inside panel descriptions**:
+       1. *Result/conclusion narration*: NEVER write `showing that X was higher than Y`, `demonstrating that...`, `confirming that...`, `revealing that...`, `significantly increased/decreased/enriched`, `synergized with`, `outperformed`, `confirming balanced covariates`, `demonstrating absence of toxicity`, or `verifying that PC1 reflects...` — those findings belong strictly in **Results**!
+       2. *Inline effect-size / outcome recitals*: NEVER dump `HR = 0.42`, `AUC = 0.89`, `ρ = 0.68`, `C-index = 0.78`, or `41% regression` into caption text — numerical results live **directly on the Figure panel** and in **Source Data**; the caption simply notes *"Exact P values are indicated on the graphs."*
+   - **Before → After**:
+     - ❌ `**c**, Box plots showing that non-responders exhibited significantly higher plasticity scores than responders (median 1.42 vs −0.38, P = 0.0012), confirming target suppression.`
+     - ✅ `**c**, Box plots comparing malignant plasticity scores between responders (n = 20) and non-responders (n = 18; two-sided Wilcoxon rank-sum test).`
+     - ❌ `**f**, Kaplan–Meier curves demonstrating that high signature score was associated with prolonged survival (HR = 0.41, P = 0.003).`
+     - ✅ `**f**, Kaplan–Meier curves comparing disease-free survival between patients with high (n = 42) and low (n = 41) signature scores (two-sided log-rank test; shaded bands, 95% CI).`
 
 ---
 
@@ -113,7 +126,7 @@ Empirically mined from **2,990 CNS & high-impact figure captions** (`n = 2,091` 
 
 | Form | High-Frequency Words (Corpus Count) | Best Pairing |
 | :--- | :--- | :--- |
-| **Present Participle (Preferred)** | `showing` (`2,203`), `comparing` (`325`), `depicting` (`241`), `representing` (`203`), `indicating` (`157`), `displaying` (`142`), `illustrating` (`140`), `mapping` (`89`), `highlighting` (`87`), `demonstrating` (`72`), `summarizing` (`36`) | `Box plots comparing...`, `Heatmap showing...`, `Schematic illustrating...`, `Volcano plot highlighting...` |
+| **Present Participle (Preferred)** | `showing` (`2,203`), `comparing` (`325`), `depicting` (`241`), `representing` (`203`), `indicating` (`157`), `displaying` (`142`), `illustrating` (`140`), `mapping` (`89`), `highlighting` (`87`), `summarizing` (`36`) | `Box plots comparing...`, `Heatmap showing...`, `Schematic illustrating...`, `Volcano plot highlighting...` *(describe WHAT is plotted — never `showing/demonstrating that [result]`!)* |
 | **Finite Simple Present** | `represents` (`937`), `indicates` (`705`), `shows` (`452`), `denotes` (`157`), `corresponds to` (`99`), `reflects` (`63`), `highlights` (`52`), `displays` (`49`), `illustrates` (`32`) | `Each dot represents...`, `Color intensity reflects...`, `Dashed line denotes...`, `Shaded band indicates...` |
 | **Past Passive (Methods/Stats only)** | `were calculated` (`468`), `were performed` (`378`), `were used` (`375`), `were determined` (`254`), `were analyzed` (`196`), `were treated` (`162`), `were measured` (`118`), `were assessed` (`115`), `were quantified` (`71`), `were normalized` (`57`) | `P values were determined by...`, `Tumours were harvested on day 14...` |
 
@@ -245,7 +258,7 @@ Use exact prepositions and collocations when explaining graphical elements:
   - `Paired comparison of [metric] in pre-treatment and on-treatment [tumour biopsies] (n = [X] matched patients). Grey lines connect paired samples from the same patient; two-sided Wilcoxon signed-rank test.`
 - **Violin Plot (Single-Cell / Distribution)**:
   - `Violin plots displaying the distribution of [cytotoxicity / exhaustion module score] across [cell subclusters]; internal box plots indicate the median and interquartile range (IQR).`
-- **Mandatory Boxplot Anatomy Line** *(see `stats-and-disclosure-corpus.md` for variants)*:
+- **Mandatory Boxplot Anatomy Line** *(see Part 4 below for variants)*:
   - `Box plots show the median (centre line), interquartile range (IQR; box limits, 25th and 75th percentiles), and whiskers extending to 1.5× IQR.`
 
 ---
@@ -343,7 +356,7 @@ Use exact prepositions and collocations when explaining graphical elements:
 - **CONSORT Cohort Flow**:
   - `CONSORT-style study cohort flow tracking [N] screened patients across discovery (n = [X]) and independent validation (n = [Y]) cohorts, together with sample overlap across [single-nucleus RNA-seq, spatial transcriptomics and multiplex imaging].`
 - **Clinical Baseline OncoPrint / Tile Matrix**:
-  - `Clinicopathological OncoPrint across [N] patients summarizing clinical stage, histological grade, biomarker status, age, sex, assay availability and treatment response (two-sided Fisher's exact and Wilcoxon rank-sum tests confirm balanced baseline covariates).`
+  - `Clinicopathological OncoPrint across [N] patients summarizing clinical stage, histological grade, biomarker status, age, sex, assay availability and treatment response (two-sided Fisher's exact and Wilcoxon rank-sum tests).`
 - **Waterfall / Swimmer Response Plot**:
   - `Waterfall plot showing percentage change in [tumour volume / target lesion diameter] relative to baseline across [n = X] [patients / mice] stratified by [treatment arm / molecular subtype]; dashed horizontal lines indicate RECIST thresholds (−30% and +20%).`
 - *CNS Verbatim*: `"Waterfall plot of the fold change in tumor volume compared to baseline (determined by MRI-based volumetric measurements) of orthotopically transplanted classical and mesenchymal tumors after one week of trametinib treatment."` (*Nature Cancer*, 2022)
@@ -389,7 +402,7 @@ Use exact prepositions and collocations when explaining graphical elements:
 - **Per-Mouse Growth Slopes & Multiplicative Synergy Forest Plot**:
   - `Individual per-mouse linear tumour growth slopes (mm³ d⁻¹; mean ± s.e.m., Holm-adjusted pairwise tests) and baseline-adjusted endpoint log-ANCOVA effect-ratio forest plot (95% CIs; formal Drug A × Drug B interaction *P* value indicated).`
 - **In Vivo Body Weight / Safety Curve**:
-  - `Longitudinal mouse body-weight trajectories across treatment arms (n = [X] mice per group; mean ± s.d.) demonstrating absence of overt systemic toxicity.`
+  - `Longitudinal mouse body-weight trajectories across treatment arms (n = [X] mice per group; mean ± s.d.).`
 
 ---
 
@@ -399,7 +412,7 @@ Use exact prepositions and collocations when explaining graphical elements:
 - **Biomarker × Treatment Interaction Forest Plot**:
   - `Paired Cox proportional hazards forest plot (HR per s.d. with 95% CIs) contrasting [untreated surgical patients (n = X, open squares)] against [chemotherapy-treated patients (n = Y, filled circles)] with formal biomarker × treatment interaction *P* values.`
 - **Cross-Platform Concordance & Batch-QC PCA**:
-  - `Principal component analysis (PCA) of [n = X] bulk RNA-seq profiles (coloured by treatment arm; shapes denote library batch) verifying that PC1 ([29.8%] variance) reflects biological perturbation without batch confounding (two-sided Welch's *t*-test).`
+  - `Principal component analysis (PCA) of [n = X] bulk RNA-seq profiles coloured by treatment arm and shaped by library batch (two-sided Welch's *t*-test on PC1).`
 
 ---
 

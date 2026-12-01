@@ -80,7 +80,7 @@
 | # | Potential Tension | **Exact Resolution** |
 | :-: | :--- | :--- |
 | 1 | Abstract quantitative anchors vs stat restraint (`01` / `14`) | `0–3` anchors mechanistic (`2–5` clinical/AI), **`0` `ρ=/r=/P=` equations** (*Nat Med* trial endpoint excepted). |
-| 2 | Statistical rigor vs Headline-Numbers-Only (`06` / `14`) | 100% exact `P/q/n/CI` on Figures/Captions/Source Data; in Results `≤2.5` effect eqs/1kw, ALWAYS paired with `P` or `95% CI`. |
+| 2 | Statistical rigor vs Headline-Numbers-Only (`06` / `14`) | 100% exact `P/q/n/CI` on Figures & Source Data (Captions describe *what is shown* + tests/anatomy, NEVER narrate results or `HR/AUC/ρ`); in Results `≤2.5` effect eqs/1kw, ALWAYS paired with `P` or `95% CI`. |
 | 3 | `P4` specificity control vs defensive ceiling (`13` / `14`) | `P4` is evidence, not debate prose: `≤1` plain sentence/module; move leakage/sweep/batch shields (`≤4.5/1kw`) to Methods. |
 | 4 | `55–68` Main refs vs concise `25–29w` sentences (`09` / `14`) | Anchor `1–2` refs per short 1-claim sentence across `3–4` crisp `120–165w` paragraphs per module. |
 | 5 | Subheading synthesis close vs anti-template (`03` / `14`) | Close `45–55%` of subheadings with varied synthesis stems; end the rest on concrete findings/pivots. |

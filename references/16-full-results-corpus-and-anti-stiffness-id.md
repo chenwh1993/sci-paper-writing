@@ -64,7 +64,7 @@ Define biological concepts **ONCE** before drafting — never drag raw formulas,
 
 ## Part 1 — 14-Module Full-Paper Results Positive Expression Atlas (`M1–M14`)
 
-Match each paragraph's analytical job to `M1–M14`, use **Starter + Core Readout + Bridge** inside Part 0's biological beats, and keep secondary stats on Figures/Captions ([`14-...md`](./14-anti-ai-prose-stat-restraint-and-rule-harmony.md)).
+Match each paragraph's analytical job to `M1–M14`, use **Starter + Core Readout + Bridge** inside Part 0's biological beats, and keep secondary stats on Figures & Source Data ([`14-...md`](./14-anti-ai-prose-stat-restraint-and-rule-harmony.md)).
 
 - **M1 — Clinical Cohort, Baseline Balance & Imaging Readout**:
   - *A*: `We assembled a discovery cohort of [N] patients with [disease] treated with [regimen], alongside an independent validation cohort of [M] patients (Fig. 1a; Supplementary Table 1).`

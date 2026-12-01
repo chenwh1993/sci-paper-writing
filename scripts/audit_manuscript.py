@@ -1389,6 +1389,34 @@ def _audit_single_caption(text: str, spec: dict, journal: str, prefix: str = "")
     cap_badges = sorted(set(re.findall(r"\b(zero-conflict|zero-retraining|zero-stroma|zero-leakage|single-backbone|strict\s+(?:vessels|epithelial|endothelial|zero-conflict)|locked\s+(?:temporal|r\s*=)|unseen\s+(?:temporal\s+)?validation|pure\s+[A-Z][A-Z0-9\-]{2,})\b", plain, re.I)))
     if cap_badges:
         findings.append(("WARN", f"{prefix}Engineering/defensive qualifier badge(s) in Caption ({cap_badges[:4]}; 0.00% of 1,421 CNS captions). Use clean visual-biological labels ('multiplex imaging', 'independent validation', 'tumour vessels')!"))
+    # Display-Only Caption Law (n=24,447 published CNS captions: 97.9% zero result-finding narration in panel descriptions; 99.67% zero inline HR/AUC/rho outcomes)
+    # Strip bold figure title so declarative titles are allowed while panel descriptions (a, b, c...) stay strictly display-only
+    m_pan = re.search(r"(?:^|\.\s+|\|\s+[^\n\.]+\.\s+)((?:a,|a–[a-z],|a-[a-z],|\(A\)|\(A[-–][A-Z]\))\s+)", plain)
+    if m_pan:
+        body_no_title = plain[m_pan.start(1):]
+    else:
+        sents_p = re.split(r"(?<=[.!?])\s+", plain.strip())
+        body_no_title = " ".join(sents_p[1:]) if len(sents_p) >= 2 else plain
+    cap_res_narr = re.findall(
+        r"\b(?:showing\s+that|demonstrating\s+that|demonstrates?\s+that|confirming\s+that|confirms?\s+that|"
+        r"revealing\s+that|reveals?\s+that|indicating\s+that|suggesting\s+that|establishing\s+that|verifying\s+that|"
+        r"demonstrating\s+(?:absence|lack|no)|confirm(?:ing|s)?\s+(?:balanced|absence|no)|"
+        r"significantly\s+(?:higher|lower|increased|decreased|reduced|elevated|enriched|depleted|prolonged|improved|greater|less|suppressed|inhibited)|"
+        r"(?:markedly|substantially|strongly|dramatically)\s+(?:higher|lower|increased|decreased|reduced|elevated|enriched|depleted|suppressed|inhibited)|"
+        r"synergiz(?:ed|ing|es)\s+with|outperform(?:ed|ing|s)|exhibit(?:ed|ing|s)\s+(?:higher|lower|increased|decreased|reduced|elevated)|"
+        r"associated\s+with\s+(?:worse|better|poor|prolonged|shorter|longer|improved|reduced|higher|lower))\b",
+        body_no_title, re.I,
+    )
+    if cap_res_narr:
+        findings.append(("WARN", f"{prefix}Result-finding / conclusion narration inside Caption panel descriptions ({len(cap_res_narr)} hit(s): {cap_res_narr[:4]}; only 2.1% of 24,447 CNS captions narrate findings in panels). Captions must describe WHAT IS PLOTTED (variables, visual encodings, n, tests), NOT Results conclusions (references/06 Part 1.2 #6)!"))
+    cap_stat_outcomes = re.findall(
+        r"\b(?:AUC|AUROC|C-index|HR|OR)\s*=\s*(?!1(?:\.0+)?\b)\d+\.\d+|"
+        r"(?<![A-Za-z])(?:ρ|rho)\s*=\s*[−-]?\d+\.\d+|"
+        r"\b(?:Spearman|Pearson)\s+r\s*=\s*[−-]?\d+\.\d+",
+        body_no_title, re.I,
+    )
+    if cap_stat_outcomes:
+        findings.append(("WARN", f"{prefix}Inline effect-size outcome(s) recited in Caption text ({cap_stat_outcomes[:4]}; only 0.33% of 24,447 CNS captions list HR/AUC/rho in caption prose). Put exact stat values directly on the figure panel or Source Data and keep captions to display + test definitions!"))
     return findings
 
 
