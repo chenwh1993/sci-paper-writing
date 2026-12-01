@@ -1,8 +1,55 @@
-# Full-Paper Results Positive Expression Atlas (14 Modules) & Anti-Stiffness Playbook for Introduction & Discussion (`n = 1,441` Published 2025–2026 CNS Papers)
+# Biological Storytelling Engine, Results Positive Expression Atlas & Anti-Stiffness Playbook (`n = 1,441` Published 2025–2026 CNS Papers)
 
-> **Purpose**: Two complementary engines that eliminate both **AI-invented vocabulary** AND **robotic, outline-like manuscript flow**:
-> 1. **Part 1 — Complete 14-Module Results Positive Expression Atlas**: Covers **~95% of all Results paragraphs** in modern biomedical/oncology manuscripts using empirically verified skeletons and verbatim 2025–2026 *Nature / Cell / Cancer Cell / Immunity / Nat Commun* excerpts. **Retrieve & adapt here FIRST rather than free-generating!**
-> 2. **Part 2 — Defeating Stiffness ("Anti-Robotic Flow") in Introduction & Discussion**: Because Introduction and Discussion vary too widely across topics to fill from rigid Results blanks, Part 2 targets the **6 exact structural habits** that make LLM-written Introductions and Discussions feel stiff, mechanical, or PPT-like — replacing them with fluid human scholarly discourse.
+> **Purpose**: Three engines that transform bioinformatics/data catalogs into gripping, reviewer-proof *Nature / Cell / Science / Cancer Cell* narratives:
+> 0. **Part 0 — The Biological Storytelling Engine (EXECUTE BEFORE M1–M14!)**: Prevents "museum tour-guide" data showcases by locking a **Zero-Assay 7-Sentence Story Spine**, a **Wet-Lab Perturbation Firewall**, a **Pre-Writing Concept & Spatial-Zone Glossary** (with `sci-plot` schematic triggers), **5 Inquiry Beats**, the **85/10/5 Evidence-Scaffolding Quota**, and a mandatory **Pass-2 Humanization Checklist**.
+> 1. **Part 1 — 14-Module Results Positive Expression Atlas**: Lexical & phrasing dictionary covering `~95%` of Results paragraphs — use it for authentic CNS phrasing *inside* Part 0's biological inquiry beats, NEVER as a chronological assay-catalog outline!
+> 2. **Part 2 — Defeating Stiffness ("Anti-Robotic Flow") in Introduction & Discussion**: Eliminates rigid LLM transitions, over-spoiling previews, and template-chained Discussion walls (`20–26w` median sentences, `≤ 18%` formulaic openers, `≥ 10` NEW refs).
+
+---
+
+## Part 0 — The Biological Storytelling Engine (How to Tell a Story Instead of Displaying Data)
+
+Empirically comparing **249 Tier-1 *Nature / Cell / Science / Cancer Cell* Results** against data-catalog drafts reveals 5 razor-sharp narrative-DNA markers:
+- **Tour-Guide Openers** (`Across N cohorts... / Scanning... / Fitting... / Using Tool... / We next evaluated...`): Tier-1 median **`1.5%`** (cap `≤ 10–12%`).
+- **QC / Grid-Sweep / Benchmark Scaffolding**: Tier-1 median **`0.0%`** (cap `≤ 5–6%`).
+- **Bio-to-Stat Verb Ratio** (biological action verbs ÷ analytical verbs `correlated/mapped/fitted/scored`): Tier-1 median **`0.77`** (target `≥ 0.45`).
+- **Biological Reasoning / Sense-Making (`suggesting/indicating/we hypothesized...`)**: Tier-1 median **`1.28 / 1kw`** (target `≥ 0.5–1.3 / 1kw`).
+- **Headline-Numbers-Only Decimal Density**: Tier-1 median **`2.0 / 1kw`** (`P90 = 11.2`; *Nat Commun* med `4.4 / 1kw`) — **only decisive numbers appear in prose; all secondary numbers turn into crisp natural language!**
+
+### 0.1 Step 1: Lock the Zero-Assay 7-Sentence Story Spine + Wet-Lab Perturbation Firewall
+Before drafting prose or locking panel order, write **`≤ 7` plain-English biological sentences** obeying TWO strict laws:
+1. **The Delete-All-Methods Test**: Remove every assay, algorithm, dataset, and statistical term (`scRNA-seq`, `Visium HD`, `VALIS`, `edgeR`, `TCGA`, `AUC`, `8-µm`). The remaining 7 sentences MUST still read as a self-contained biological detective story (`Paradox → Falsified Naive Explanation → Spatial/Cellular Discovery → Upstream Candidate Cue → Causal Perturbation Rescue → Clinical Dichotomy → Diagnostic Translation`).
+2. **The Wet-Lab Perturbation Firewall (Zero Unperturbed Mechanism Overclaims!)**: Tag every claim BEFORE writing Title, Abstract, or Results:
+   - **`[WET-LAB PERTURBED]`** *(direct genetic KO/KD, inhibitor, rescue, or biochemical assay performed)* → Allowed as causal anchor in Title/Abstract/Results (`drives`, `suppresses`, `reverses`, `synergizes`, `regresses`).
+   - **`[OMICS / SPATIAL OBSERVED]`** *(transcriptomics, spatial co-localization, or cohort association WITHOUT direct perturbation/cleavage assay)* → **STRICTLY FORBIDDEN** from claiming established biochemical causality (`cleaves`, `releases bioavailable`, `activates`, `sustains`, `licenses`) in Title, Abstract, or Results! Report faithful co-expression / spatial proximity in Results, and frame any biochemical mechanism strictly as an explicitly hedged hypothesis in Discussion (`raises the testable hypothesis that...; warrants direct biochemical testing`).
+
+### 0.2 Step 2: Lock the Pre-Writing Concept & Spatial-Zone Glossary (+ `sci-plot` Schematic Trigger)
+Never drag raw formulas, normalization units, bin abstractions, or repetitive `µm` cutoffs into Results prose. Define a compact **Concept Glossary ONCE** before drafting:
+
+| Raw Data / Bioinformatics Leak (❌ NEVER Repeat in Prose) | Clean Biological Concept (✅ Define Once, Use Naturally) | Visual Schematic Trigger (`sci-plot`) |
+| :--- | :--- | :--- |
+| `Module A − Module B` (repeated 12×) | Define once: *"a composite mesenchymal–differentiated plasticity score (Module A − Module B)"* → thereafter **`plasticity score`** or **`mesenchymal plasticity`** | Compact axis/score diagram in Fig. 1 |
+| `within ≤50 µm versus 100–250 µm` / `≤20-µm` (40+ `µm` hits!) | Define once: *"proximal (within 50 µm) versus distal (>100 µm) tumour regions"* → thereafter **`perivascular` / `proximal`** vs **`distal`** | Add a compact **`spatial_workflow_schematic`** (`60–85 × 30–38 mm`) showing distance rings visually! |
+| `lower GENE CPM` / `bin UMI depth` | ALWAYS **`*GENE* expression`** or **`*GENE* transcripts`** (`CPM/TPM/UMI` stay ONLY in Methods & plot y-axes!) | — |
+| `epithelial bins` / `stromal bins` (repeated 10×) | Define spatial capture spots ONCE → thereafter **`tumour epithelium`**, **`malignant cells`**, **`perivascular stroma`** | — |
+| `CD31+ vessels` (8×), `α-SMA+ stroma` (15×), `PanCK+ tumour` (6×) | Define un-subdivided lineage markers **ONCE** (`≤ 2×` in Results) → thereafter **`tumour vessels`**, **`perivascular stroma`**, **`tumour cells`** *(keep `Marker+` ONLY when distinguishing ≥2 subtypes in the same lineage!)* | — |
+| `28.4 µm for A, 31.2 µm for B, 34.8 µm for C, 39.1 µm for D...` | Compress into clean range + biological contrast: **`concentrated near tumour vessels (median 28–42 µm versus 82 µm for background stroma; Fig. 4g)`** | Exact row values live directly on Fig. 4g |
+
+### 0.3 Step 3: Build Every Results Module Around 5 Inquiry Beats + the 85/10/5 Quota
+- **Beat 1 — Question / Prediction**: Explicitly carry forward the unresolved paradox from the prior module (`If overall receptor abundance fails to explain resistance, where does drug engagement break down?`). Never cold-start with `Across N cohorts...` or `We next benchmarked...`.
+- **Beat 2 — Actor-First Biology**: Put biological actors (`tumour cells`, `vessels`, `stroma`, `receptor blockade`) in the grammatical subject slot; compress methods to 3–5 words.
+- **Beat 3 — Falsification / Turn**: Show naive hypotheses ruled out (`drug-efflux transporters unchanged`, `monotherapy inactive`) to create genuine scientific tension.
+- **Beat 4 — Sense-Making Pause**: Every 1–2 paragraphs, include 1 concise sentence translating the observation into biological meaning (`suggesting that...`, `consistent with a model in which...`).
+- **Beat 5 — Question-Grouped Multi-Cohort Synthesis & 85/10/5 Quota**:
+  - **85%** biological discovery & mechanistic reasoning · **≤10%** brief method framing · **≤5%** QC/stability/benchmark checks (NEVER devote a full paragraph to a multi-configuration stability grid, retention gates, or negative-control tables — condense to `≤ 1` crisp sentence + `(Supplementary Fig. X)` and put details in Methods!).
+  - Group 5–10 external cohorts under **2–3 progressive biological questions** (*Generality? → Treatment-direction inversion? → Therapy-induced adaptation?*), NEVER a dataset-by-dataset roll-call!
+
+### 0.4 Live Before → After Transformation (Data Catalog → Authentic *Nature* Biological Story)
+- **❌ Before (Data Showcase + Marker/Unit/QC Spam + Unperturbed Overclaim)**:
+  > *"Testing paracrine proximity directly at 8 µm demonstrated that epithelial bins within ≤50 µm of EnzymeA+ stroma exhibited higher Module A and lower TargetX CPM than distal 100–250 µm bins in 9 of 10 patients (Fig. 4h). Across all 12 spatial biopsies, marker-positive stromal bins assembled a compact perivascular niche with median vessel distances of 28.4 µm for EnzymeA+, 30.1 µm for FactorB+, 34.8 µm for MatrixC+, 36.2 µm for MatrixD+, 39.5 µm for ProteaseE+ and 42.0 µm for LigandF+ stroma versus 82.4 µm for matched background stroma (Fig. 4g). Together, these data define a perivascular protease niche that cleaves extracellular binding proteins to release bioavailable LigandF, sustaining malignant ReceptorY signalling and TargetX depletion."*
+- **✅ After (Biological Story + Headline Numbers + Clean Prose + Wet-Lab Firewall)**:
+  > *"To examine whether this perivascular stroma spatially coincides with malignant plasticity in intact tissue, we compared tumour regions adjacent to enzyme-enriched stroma with distal regions inside the same biopsy. Across nearly all profiled tumours, proximal tumour epithelium displayed higher mesenchymal plasticity and reduced TargetX expression (Fig. 4h). Consistent with a localized paracrine zone, stromal cells expressing LigandF, EnzymeA and ProteaseE clustered tightly around tumour vessels compared with background stroma (median 28–42 µm versus 82 µm; Fig. 4g). Together, these spatial patterns map a ligand- and metalloproteinase-enriched perivascular niche directly onto sites of local TargetX loss, nominating malignant ReceptorY signalling for direct functional testing."*
+  *(Zero `CPM`, zero `within ≤`, zero `bins` spam, zero 7-decimal recital, zero unperturbed biochemical `cleaves` overclaim — and it pulls the reader straight into the wet-lab perturbation in Fig. 5!)*
 
 ---
 

@@ -22,7 +22,7 @@ Empirically distilled from **1,215** high-impact tumor-omics manuscripts (2023�
 | **Cell / Cancer Cell / Immunity / Mol Cell** | **`7`** (`6–7`; *Immunity* `7–7`) | — | **`7`** (`7–8`, **exact 1:1**) | **`9–10`** | **`8`** | **Strict 1:1 pairing** (`Fig. 1 ↔ Fig. S1` ... `Fig. 7 ↔ Fig. S7`, same `8–9` panel density!) |
 | **Nat Cancer / Nat Immunol / Nat Cell Biol** | **`7`** (`6–7`) | **`8–9`** (`6–10`) | `1–6` | **`8–10`** | **`6–8`** | 6–7 Main Figs backed by 8–9 Extended Data plates |
 | **Nat Genet / Nat Methods / Nat Biotechnol** | **`6`** (`5–6`) | **`8–9`** (`5–10`) | `3–12.5` | **`7–9`** | **`5–6`** | 6 Main Figs; *Nat Methods/Biotechnol* offload extensive benchmarks/ablations to `11–12` Supp Figs |
-| **Nat Commun** | **`7`** (`6–8`) | — | **`12`** (`7–20`) | **`8`** | **`5`** | 6–8 Main Figs + generous Supplementary Info (`12+` Figs) |
+| **Nat Commun** | **`6–7`** (`5–7`, `n=1,927`) | — | **`10–12`** (`7–14`) | **`8`** | **`5`** | 6–7 Main Figs + generous Supplementary Info (`10–12+` Figs) |
 | **Cell Rep Med** | **`6.5`** (`6–7`) | — | **`7`** (`6–11`) | **`8`** | **`6`** | Cell Press 1:1 style (`6–7` Main + `7` S-Figs) |
 | **Sci Adv / Sci Transl Med / Sci Immunol** | **`6–7`** (`5–7`) | — | **`7–10`** (`4–15`) | **`7–9`** | **`4–5`** | 6–7 Main Figs + `7–10` focused Supp Figs |
 | **Cancer Discov / Cancer Res / J Clin Invest** | **`6–7`** (`6–7`) | — | **`8–10.5`** (`7–19`) | **`8–9`** | **`4–6`** | Classic 6–7 oncology Main Figs + `8–11` Supp Figs |
@@ -53,6 +53,22 @@ Derived from **`50,030`** Main-only vs **`22,709`** Supp-only Results sentences 
 | **11. scRNA-seq / Spatial QC, Filtering, Batch & Depth Metrics** | **`0.55×` (`1.82×` enriched in ED caps!)** | **STRICTLY SUPP/ED** | **NEVER put QC violin plots (nFeature, nCount, %MT), doublet rates, Harmony pre/post-integration UMAPs, or sequencing depth in Main Figures!** Always `ED Fig. 1–2` / `Fig. S1`. |
 | **12. Negative Controls, Vehicle/Isotype & Null Findings** | **`0.62×` (`1.61×` enriched in Supp text!)** | **STRICTLY SUPP/ED** | Move `"did not significantly differ"` controls, sham/isotype controls, baseline sanity checks, and unperturbed normal-organ readouts to **Supp/ED**. |
 | **13. Flow Gating Strategy, KO/KD Efficiency, Indels & Mouse Toxicity** | **`0.51×` (`1.96×` enriched in Supp!)** / **`0.58×`** ED caps | **STRICTLY SUPP/ED** | **ALWAYS put in Supp/ED**: FACS sequential gating trees, CRISPR indel/WB/qPCR knockdown efficiency verification, mouse body-weight curves, serum ALT/AST/BUN, and normal-organ H&E safety panels! |
+
+### 2.1 The `1 : 1` Section↔Main-Figure Lock & 8 High-Confusion Role Split Refinements (`n = 5,667` Papers, `39,677` Sections)
+
+Cross-validated across **`5,667` structured tumor-omics papers (`39,677` Results sections)** from 2020–2026:
+- **Exact `1 : 1` Section-to-Main-Figure Cadence (`median = 1.00`, `mean = 1.15`)**: **`81.2%`** (`32,217/39,677`) of Results subsections cite **BOTH a primary Main Figure AND a paired Supp/ED Figure**, `13.0%` cite Main only, and **only `4.2%`** cite Supp/ED only. **Actionable Law**: Avoid creating orphan Supp-only Results subsections — anchor every Results subsection to its primary Main Figure and pair its controls/replicates in the matching Supp/ED Figure!
+- **8 Surgical Main-vs-Supp Refinements (Harmonized with the 13-Row Matrix Above)**:
+  1. **Pivotal Negative Control (`exclude` — Only Exception to Row 12)**: Routine negative controls belong in Supp (`0.62×`), **EXCEPT when ruling out a competing mechanism directly dictates the next Results section's pivot** — keep that pivotal null comparison side-by-side in **Main**!
+  2. **Combination / Synergy (`combo`)**: Main MUST display all 4 arms (`Ctrl`, `Drug A`, `Drug B`, `Combo`) on the same endpoint; never claim *"synergy"* without a reference model (`Bliss`/`Loewe`) or formal statistical interaction test.
+  3. **Treatment Response & Longitudinal Change (`response` / `longitudinal`)**: Align sampling timepoints, treatment regimen, and response criteria; when claiming treatment-induced remodeling, plot the **between-group delta** in Main (move missing-pair audits and alternate time windows to Supp; never equate a single-arm correlation with treatment-specific benefit).
+  4. **Biomarker Prediction & Independent Replication (`predict` / `replica`)**: Strictly separate training vs external evaluation cohorts in Main and plot Discovery and Validation side by side using the **exact same estimator, threshold, and direction**; move threshold sensitivity curves and multi-model sweeps to Supp.
+  5. **Spatial Neighborhoods & Distance Gradients (`neighbor` / `distance`)**: Define cellular neighborhoods → show composition → project labels back onto tissue; always pair a representative tissue ROI right next to sample-level distance/compartment quantification in Main; move tissue masks, window/radius sensitivity, extra FOVs, and spatial null models to Supp.
+  6. **Cell–Cell Talk & Trajectories (`talk` / `lineage`)**: Explicitly name sender→receiver and starting→ending states in Main, keeping computational inference strictly separate from physical colocalization or functional dependence; offload full predicted L–R pair tables and alternate trajectory algorithms to Supp.
+  7. **Perturbation & Rescue (`perturb` / `restore`)**: Prove `X` was actually altered before showing downstream `Y` under matched controls (and show baseline + perturbation + rescue on the identical readout); put secondary clones/doses and knockdown efficiency checks in Supp.
+  8. **Human Tissue Presence vs Independent Prognosis (`human` / `prognosis`)**: Clearly distinguish showing an axis *exists* in patient specimens from proving *independent* clinical prognosis (which requires multivariable covariate adjustment in Main; move subgroup/cutoff checks to Supp).
+
+> **Live Peer Lookup (Optional Local Corpus)**: When a local tumor-omics index is configured, run `python scripts/query_local_corpus.py results-plan --query "<your biology/assay>" --journal <target>` (or `learn --file my_results.md`) to inspect real peer papers' exact `H1 → Hk` subheadings, Main↔Supp figure pairings, and matched role guidelines!
 
 ---
 

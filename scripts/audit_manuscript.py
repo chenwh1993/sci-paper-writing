@@ -349,6 +349,128 @@ CNS_DISC_OPENER_MODELS = [
     "We speculate that...",
 ]
 
+# --- v1.5 Empirical Readability, Anti-Defensive, Headline-Numbers, Storytelling & Wet-Lab Firewall Patterns ---
+# Calibrated directly on 1,440 published 2025-2026 CNS full texts (249 Tier-1 Nature/Cell/Science/Cancer Cell + 180 Nat Commun)
+V15_DEFENSIVE_CATS = [
+    ("exclusive_contrast", r"\b(?:rather than|not merely|not simply)\b"),
+    ("explicit_exclusion", r"\b(?:excluding|arguing against|ruling out|excluded the possibility|ruled out)\b"),
+    ("confounder_shield", r"\b(?:independent(?:ly)? of|after adjusting|purity[- ]adjusted|within[- ]patient|within[- ]hospital|hospital[- ]deconfounded|batch[- ]adjusted)\b"),
+    ("anti_leakage", r"\b(?:held[- ]out|strictly|cross[- ]validated|without parameter re[- ]estimation|without retraining|without candidate bias|without sharing weights|without batch confounding|zero[- ]conflict|zero[- ]retraining|zero[- ]leakage|blinded to|unchanged)\b"),
+    ("concession_hedge", r"\b(?:although|whereas|however|despite)\b"),
+]
+
+V15_ELEVATED_BUZZ_RE = re.compile(
+    r"\b(actionable|paradigms?|archetypes?|decoupl\w+|orchestrat\w+|seamless\w*|stark|pronounced|convergent|compendia|delineat\w+|interrogat\w+|pinpoint\w*|dichotomy|diametrically|monotonically|microanatomical|mesoscopic|unselected|unseen|unchanged|warrant\w*|mitigat\w*)\b",
+    re.I,
+)
+
+V15_CONTRAST_RE = re.compile(
+    r"\b(whereas|conversely|by contrast|in contrast|instead|however|nevertheless|yet|rather than)\b",
+    re.I,
+)
+
+V15_METH_JARGON_RES_RE = re.compile(
+    r"\b(five[- ]fold|5[- ]fold|cross[- ]validation|cross[- ]validated|decontX|RCTD|VALIS|InstanSeg|CopyKAT|UCell|edgeR|ANCOVA|three[- ]parameter logistic|ESTIMATE|Jaccard|Euclidean|batch[- ]adjusted|pseudobulk|zero[- ]conflict|single[- ]backbone|without parameter re[- ]estimation|without retraining|isotropic[- ]texture|macrodissection|feature[- ]pyramid|skip stems?|held[- ]out|linear mixed[- ]model|colour baseline|color baseline|81[- ]configuration|retention gate)\b",
+    re.I,
+)
+
+V15_TOUR_OPENER_RE = re.compile(
+    r"^(?:Across|Within|In\s+(?:the\s+)?(?:five[- ]fold|unpaired|paired|multivariable|TCGA|IMvigor|I[- ]SPY|GSE|NCT|\d+)|Using|Comparing|Contrasting|Combining|Fitting|Integrating|Profiling|Scanning|Applying|Repeating|Removing|Evaluating|Benchmarking|Testing|Adding|We\s+(?:next|then|also|further)\s+(?:evaluated|benchmarked|profiled|compared|generated|aligned|subjected|sequenced|analysed|analyzed|applied))\b"
+)
+
+V15_QC_SENT_RE = re.compile(
+    r"\b(sensitivity analy|cross[- ]validat|held[- ]out|benchmark|colour baseline|color baseline|negative control|quality control|tissue mask|stability grid|retention gate|batch confound|ambient RNA|decontam|replicated consistently|agreed closely|generalised? without|generalized? without|zero[- ]retraining|zero[- ]conflict|parameter re[- ]estimation)\b",
+    re.I,
+)
+
+V15_MECH_VERB_RE = re.compile(
+    r"\b(drives?|drove|suppress(?:es|ed)?|activat(?:es|ed)|recruits?|recruited|kills?|killed|blocks?|blocked|restor(?:es|ed)|prevents?|prevented|induc(?:es|ed)|promot(?:es|ed)|caus(?:es|ed)|requir(?:es|ed)|depends? on|depended on|mediat(?:es|ed)|regulat(?:es|ed)|repress(?:es|ed)|sensiti[sz](?:es|ed)|abolish(?:es|ed)|abrogat(?:es|ed)|rescu(?:es|ed)|revers(?:es|ed)|cleav(?:es|ed)|releas(?:es|ed)|secretes?|secreted|binds?|bound|engag(?:es|ed)|displac(?:es|ed)|avoid(?:s|ed)|surround(?:s|ed))\b",
+    re.I,
+)
+
+V15_STAT_VERB_RE = re.compile(
+    r"\b(correlat(?:es|ed)|associat(?:es|ed)|stratif(?:ies|ied)|scor(?:es|ed)|cluster(?:s|ed)|partition(?:s|ed)|mapp(?:ed|ing)|align(?:ed|ing)|train(?:ed|ing)|fitt(?:ed|ing)|evaluat(?:ed|ing)|benchmark(?:ed|ing)|quantif(?:ied|ying)|profil(?:ed|ing)|sequenc(?:ed|ing)|deconvolv(?:ed|ing)|regress(?:ed|ion)|adjust(?:ed|ing)|model(?:led|ed|ling)|predict(?:ed|ing|s))\b",
+    re.I,
+)
+
+V15_INTERP_RE = re.compile(
+    r"\b(suggesting that|indicating that|implying that|demonstrating that|confirming that|consistent with (?:a |the )?(?:model|idea|hypothesis|notion|possibility)|this (?:suggested|indicated|implied|raised|prompted)|these (?:findings|results|data|observations) (?:suggest|indicate|imply|point to|support)|we hypothesi[sz]ed|we reasoned|raised the question|prompted us to|to test this hypothesis)\b",
+    re.I,
+)
+
+V15_WETLAB_PERTURB_RE = re.compile(
+    r"\b(knockout|knockdown|\bko\b|\bkd\b|shrna|sirna|crispr|inhibitor|blockade|antagonist|agonist|overexpress|transduc|treated|treatment|induced emt|in vivo|in vitro|xenograft|orthotopic|murine|mice|cell lines?|assay|recombinant|cleavage assay|elisa|immunoblot|western blot|pharmacolog)\b",
+    re.I,
+)
+
+V15_UNPERTURBED_MECH_RE = re.compile(
+    r"\b(cleav(?:es?|ing)\s+(?:[a-z\-]+\s+){0,2}(?:binding proteins?|substrates?|ligands?|[A-Z][A-Z0-9]{2,7}s?)|releases?\s+bioavailable|liberates?\s+(?:active|free|bioavailable)|proteolytically\s+activat\w+|sustains?\s+malignant\s+[A-Z0-9]+|activates?\s+malignant\s+[A-Z0-9]+|protease[- ]mediated|(?:protease|enzymatic|metalloproteinase)\s+(?:sleeve|niche|rim|cuff)s?\s+(?:that\s+cleav|that\s+sustain|that\s+activat|decoupl|driv|sustain|activat))\b",
+    re.I,
+)
+
+V15_CANONICAL_MARKER_PATS = [
+    ("CD31+ vessels", r"CD31\+\s*(?:micro)?(?:vessels?|endothel\w+|perivascular)"),
+    ("α-SMA+ stroma/pericytes", r"(?:α-SMA|a-SMA|SMA)\+?\s*(?:stroma\w*|pericytes?|-?[Ee]ncased)"),
+    ("PanCK+ tumour", r"PanCK\+\s*(?:[A-Z0-9]+[+\-−]\s*)?(?:tumou?r|cells?|epithelial|neighbours?)"),
+    ("FOXP3+ Tregs", r"FOXP3\+\s*(?:Tregs?|regulatory T)"),
+    ("CD11c+ DCs", r"CD11c\+\s*(?:dendritic|DCs?)"),
+    ("EPCAM+ epithelial", r"EPCAM\+\s*(?:epithelial|tumou?r|cells?)"),
+]
+
+V15_UM_RE = re.compile(r"\b\d+(?:\.\d+)?(?:\s*[–\-−×x]\s*\d+(?:\.\d+)?)?\s*[-–]?\s*(?:µm|μm|um)\b", re.I)
+V15_NUM_RE = re.compile(r"(?<![A-Za-z\-–])(?:\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)(?=%|\s*(?:µm|μm|um|mm|cm|nm|ml|mg|kg|µg|μg|mM|µM|h|d|days|weeks|months|years|fold|-fold|-µm|-plex|million|thousand)?(?![A-Za-z0-9]))")
+V15_DEC_RE = re.compile(r"(?<![A-Za-z0-9])\d+\.\d+(?![A-Za-z0-9])")
+
+V15_HYPH_PREFIX_OK = re.compile(
+    r"^(?:IL|PD|CD|CTLA|IFN|TNF|TGF|NF|H|T|B|M|G|K|N|P|S|E|A|C|D|F|L|R|V|X|Y|Z|HER2?|EGFR|KRAS|BRAF|TP53|BRCA[12]?|ERBB[234]?|FGFR[1-4]?|VEGFR?[1-3]?|IGF1R?|MET|ALK|RET|ROS1|PIK3CA|PTEN|MYC|MTOR|JAK[12]?|STAT[1-6]?|MAPK|ERK|AKT|Pan|MP|CN|GSE|NCT|TCGA|RT|qRT|scRNA|snRNA|RNA|DNA|mRNA|cDNA|miRNA|shRNA|siRNA|CRISPR|CAR|TCR|MHC|HLA|anti|non|co|pre|post|sub|re|de|un|bi|tri|pan|intra|inter|multi|auto|micro|macro|hyper|hypo|semi|over|under|cross)-",
+    re.I,
+)
+
+
+def _strip_fig_refs_for_nums(text: str) -> str:
+    s = re.sub(r"\$\^\{[^}]+\}\$|\$_\{[^}]+\}\$|\*\*|\*|`", "", text)
+    s = re.sub(r"\b(?:Extended Data\s+|Supplementary\s+)?(?:Figs?\.|Figures?|Tables?|Data\s+S|Movie\s+S)\s*S?\d+[a-zA-Z0-9,\s–\-]*", " ", s, flags=re.I)
+    s = re.sub(r"\[\d+(?:[,–\-\s]+\d+)*\]", " ", s)
+    s = re.sub(r"\b(?:19|20)\d{2}\b", " ", s)
+    return s
+
+
+def _find_prose_backticks(raw_text: str) -> list:
+    hits = []
+    for m in re.finditer(r"`([^`\n]{1,80})`", raw_text):
+        inner = m.group(1).strip()
+        if "@" in inner or "http" in inner or "/" in inner or "\\" in inner or inner in ("*", "**", "***"):
+            continue
+        hits.append(inner)
+    return hits
+
+
+def _nonstandard_compounds(clean_text: str) -> list:
+    out = []
+    for w in re.findall(r"\b[A-Za-z0-9α-ωΑ-Ω][A-Za-z0-9α-ωΑ-Ω]+(?:[-–][A-Za-z0-9α-ωΑ-Ω][A-Za-z0-9α-ωΑ-Ω]+)+\b", clean_text):
+        if V15_HYPH_PREFIX_OK.match(w):
+            continue
+        if re.fullmatch(r"\d+(?:\.\d+)?[-–]\d+(?:\.\d+)?", w):
+            continue
+        if w.lower() in {"cell-free", "in-depth", "long-term", "short-term", "two-sided", "one-sided", "follow-up", "log-rank", "rank-sum", "signed-rank", "real-world", "head-to-head", "cell-to-cell", "side-by-side", "step-by-step", "single-cell", "single-nucleus", "whole-slide", "dose-response", "wild-type", "first-line", "second-line", "progression-free", "disease-free", "relapse-free", "muscle-invasive", "head-and-neck", "standard-of-care", "antibody-drug", "antibody–drug", "epithelial-mesenchymal", "epithelial–mesenchymal", "t-cell", "b-cell", "nk-cell", "x-ray", "three-dimensional", "two-dimensional", "high-grade", "low-grade", "high-resolution", "paraffin-embedded", "formalin-fixed"}:
+            continue
+        out.append(w)
+    return out
+
+
+def _detect_tabular_recital_sents(sents: list) -> list:
+    """Flag sentences reciting >=4 paired (label + number) or (number + for label) chart rows."""
+    bad = []
+    for s in sents:
+        s_nf = _strip_fig_refs_for_nums(s)
+        n_dec = len(V15_DEC_RE.findall(s_nf))
+        n_num = len(V15_NUM_RE.findall(s_nf))
+        n_paren_num = len(re.findall(r"\([^()]{0,25}\d+\.\d+[^()]{0,15}\)", s_nf))
+        n_for_num = len(re.findall(r"\d+(?:\.\d+)?\s*(?:µm|μm|%|mm)?\s+for\s+[A-Za-z0-9α-ωΑ-Ω]", s_nf))
+        if n_paren_num >= 4 or n_for_num >= 4 or (n_dec >= 4 and n_num >= 5):
+            bad.append((len(s.split()), n_dec, s[:125]))
+    return bad
+
 
 def suggest_lexicon_fixes(hits: list, mapping: dict, max_items: int = 6) -> str:
     seen = []
@@ -597,6 +719,12 @@ def audit_abstract(text: str, spec: dict, journal: str):
         findings.append(("FAIL", f"Methods bloat detected ({method_sents}/{len(sents)} method-heavy sentences); compress methodology to <=1 sentence and allocate ~50% to concrete findings."))
     if re.search(r"\[\d+\]|\(\w+ et al\., \d{4}\)", text):
         findings.append(("FAIL", "Citations detected inside Abstract; remove all references from Abstract."))
+    ab_long = [s for s in split_sents(ab_clean) if len(s.split()) > 41]
+    if ab_long:
+        findings.append(("WARN", f"Overloaded Abstract sentence(s) (>41w CNS P95, max={max(len(s.split()) for s in ab_long)}w): '{ab_long[0][:95]}...' Split into two crisp sentences."))
+    ab_bt = _find_prose_backticks(text)
+    if ab_bt:
+        findings.append(("WARN", f"Markdown code backticks leaked into Abstract ({ab_bt[:5]}); use plain publication typography."))
     scan_chinglish(text, findings)
     return findings
 
@@ -645,10 +773,20 @@ def audit_intro(text: str, spec: dict, journal: str):
     if re.search(r"\b(addressing these questions also requires|in addition,?\s+it is also necessary to|furthermore,?\s+we also need to)\b", in_clean, re.I):
         findings.append(("WARN", "Stiff bolted-on gap phrase in Introduction ('Addressing these questions also requires...'); integrate secondary/translational goals organically into the central mystery instead of tacking on a checklist sentence (references/16 Part 2.1)."))
     if paras and len(paras) >= 3:
-        p4_clean = re.sub(r"\$\^\{[^}]+\}\$|\*\*|\*", "", paras[-1])
-        p4_exact_specs = re.findall(r"(?:\b\d+(?:[–\-]\d+)?\s*(?:µm|μm|mm|cm|%|-fold|fold)\b|\bAUC\s*=|\bHR\s*=)", p4_clean, re.I)
+        p4_clean = re.sub(r"\$\^\{[^}]+\}\$|\*\*|\*|`", "", paras[-1])
+        p4_wc = count_words(p4_clean)
+        p4_exact_specs = re.findall(r"(?:\b\d+(?:[–\-]\d+)?\s*[-–]?\s*(?:µm|μm|um|mm|cm|%|-?fold|-?plex)\b|\bAUC\s*=|\bHR\s*=|\bover\s+\d+\s+external\b)", p4_clean, re.I)
         if len(p4_exact_specs) >= 2:
-            findings.append(("WARN", f"Introduction final paragraph over-spoils granular Results metrics ({p4_exact_specs[:4]}); keep P4 conceptual (approach + biological principle) and save exact micrometer/metric readouts for Results (references/16 Part 2.1)."))
+            findings.append(("WARN", f"Introduction final paragraph over-spoils granular Results/technical specs ({p4_exact_specs[:5]}); keep the closing preview conceptual and save exact micrometer/plex/metric readouts for Results (references/16 Part 2.1)."))
+        if p4_wc > 120:
+            findings.append(("WARN", f"Introduction final paragraph is an overly dense 'mini-abstract clone' ({p4_wc}w > 120w); tighten to a crisp 70-105w conceptual approach-and-takeaway preview."))
+    in_sents = split_sents(in_clean)
+    in_long = [s for s in in_sents if len(s.split()) > 45]
+    if in_long:
+        findings.append(("WARN", f"{len(in_long)} Introduction sentence(s) exceed CNS P95 length (>45w, max={max(len(s.split()) for s in in_long)}w): '{in_long[0][:95]}...' Split compound clauses."))
+    in_bt = _find_prose_backticks(text)
+    if in_bt:
+        findings.append(("WARN", f"Markdown code backticks leaked into Introduction ({in_bt[:5]}); remove backticks."))
     scan_chinglish(text, findings)
     return findings
 
@@ -713,7 +851,7 @@ def audit_results(text: str, spec: dict, journal: str):
         elif p_rate > p_bull:
             findings.append(("WARN", f"Results P-value density ({p_rate}/1,000w) is inside safe ceiling but above {journal} Median Bullseye (<= {p_bull}/1kw; published median={p_med}/1kw). Trim secondary inline P values onto figure panels/captions to land near the human CNS median."))
 
-    # 1b. Per-Journal Flexible Non-P inline stat-equation restraint (n=, rho/r=, AUC=, HR=, OR=, C-index=, NES=, log2FC=)
+    # 1b. Per-Journal Headline-Numbers-Only & Paired-Stat Law (n=1,440 CNS papers: eff med=0.0, P90=0.61/1kw; dec med=3.1/1kw, Tier-1 med=2.0!)
     if clean_wc >= 400:
         n_eq_hits = re.findall(r"\bn\s*=\s*\d+(?:,\d+)*", clean_res)
         corr_eq_hits = re.findall(r"\b(?:AUC|AUROC|C-?index|HR|OR|NES|ARI|r|ρ|rho|log2?FC)\s*[=<>≤≥]\s*[-−+]?[0-9\.]", clean_res, re.I)
@@ -724,9 +862,53 @@ def audit_results(text: str, spec: dict, journal: str):
         nonp_med = spec["nonp_med"]
         nonp_bull = spec["nonp_bull"]
         nonp_warn = spec["nonp_warn"]
-        findings.append(("INFO", f"Results non-P inline metrics: {nonp_tot} ({nonp_rate}/1,000w: {len(n_eq_hits)} 'n=' [{n_rate}/1kw] + {len(corr_eq_hits)} 'rho/AUC/HR/OR/NES/log2FC=' [{corr_rate}/1kw]; {journal} med={nonp_med}/1kw, flex <= {nonp_bull}/1kw, warn > {nonp_warn}/1kw)."))
-        if nonp_rate > nonp_warn or corr_rate > max(6.5, nonp_bull * 0.8):
-            findings.append(("WARN", f"High non-P inline metric density in Results ({nonp_tot} hits = {nonp_rate}/1,000w > {journal} limit {nonp_warn}/1kw; published {journal} med={nonp_med}/1kw). Handle flexibly: state each cohort's n naturally ONCE per module ('across 24 patients') instead of repeating '(n = 24)', retain 1 headline AUC/HR/% per key claim, and let Figures/Captions carry secondary rho, log2FC, NES and subgroup AUCs."))
+        findings.append(("INFO", f"Results inline effect/n equations: {nonp_tot} ({nonp_rate}/1,000w: {len(n_eq_hits)} 'n=' [{n_rate}/1kw] + {len(corr_eq_hits)} effect equations [{corr_rate}/1kw; CNS P90=0.61/1kw, target <=2.5/1kw])."))
+        if nonp_rate > nonp_warn or corr_rate > 3.5:
+            findings.append(("WARN", f"High inline effect-size equation density in Results ({len(corr_eq_hits)} hits = {corr_rate}/1,000w > 3.5/1kw; published CNS P90=0.61/1kw). Keep ONLY 1 headline effect size per major claim and turn secondary rho/AUROC/OR/HR values into natural biological prose + '(Fig. X)'!"))
+
+        # Paired-Stat Law: never strip P/CI while leaving naked inferential effect sizes (HR/OR/rho/r/C-index)!
+        rsents_all_stat = split_sents(clean_res)
+        inf_eff_sents = [s for s in rsents_all_stat if re.search(r"(?:\b(?:HR|OR|C-?index)\s*=\s*[0-9\.]|[ρrR]\s*=\s*[−\-+]?0\.\d)", s)]
+        inf_with_p = [s for s in inf_eff_sents if re.search(r"(?:\b[PpQq]\s*[=<>≤≥]|\b95%\s*CI\b|\bFDR\s*[<=>])", s)]
+        if len(inf_eff_sents) >= 4:
+            p_pair_pct = round(100.0 * len(inf_with_p) / len(inf_eff_sents), 1)
+            findings.append(("INFO", f"Results Paired-Stat completeness: {len(inf_with_p)}/{len(inf_eff_sents)} ({p_pair_pct}%) inferential effect-size sentences include P/q or 95% CI (published CNS/NC median=66.7%)."))
+            if p_pair_pct < 45.0:
+                naked_ex = [s for s in inf_eff_sents if s not in inf_with_p][:2]
+                findings.append(("WARN", f"Naked inferential effect sizes without P value or 95% CI ({len(inf_eff_sents)-len(inf_with_p)}/{len(inf_eff_sents)} sentences, e.g. '{naked_ex[0][:85]}...'). Follow the Paired-Stat Law: EITHER express secondary effects qualitatively in natural prose + '(Fig. X)' (zero inline equation), OR pair headline HR/OR/rho with exact P or 95% CI!"))
+
+        # Headline-Numbers-Only Law: decimal density, total quantitative density, tabular chart recitals & micrometer spam (n=1,440 CNS!)
+        res_nf = _strip_fig_refs_for_nums(clean_res)
+        dec_rate = round(1000.0 * len(V15_DEC_RE.findall(res_nf)) / clean_wc, 1)
+        all_num_rate = round(1000.0 * len(V15_NUM_RE.findall(res_nf)) / clean_wc, 1)
+        is_tier1_j = journal in ("nature", "cell", "cancer_cell", "immunity", "science")
+        dec_lim = 11.0 if is_tier1_j else 14.0
+        findings.append(("INFO", f"Headline-Numbers-Only density (Results): total nums={all_num_rate}/1kw (Tier-1 med 39.6, NC med 47.6) | decimals={dec_rate}/1kw (Tier-1 med 2.0/P90 11.2, NC med 4.4/P90 16.5)."))
+        if dec_rate > dec_lim or all_num_rate > 68.0:
+            findings.append(("WARN", f"Numeric/decimal clutter in Results prose (decimals={dec_rate}/1kw [lim {dec_lim}], total nums={all_num_rate}/1kw [lim 68]; Tier-1 CNS decimal med=2.0/1kw!). Keep only decisive headline numbers and convert secondary medians, percentages & sub-metrics into crisp natural language!"))
+        tab_recitals = _detect_tabular_recital_sents(rsents_all_stat)
+        if tab_recitals:
+            findings.append(("WARN", f"Tabular chart-recital sentence(s) detected ({len(tab_recitals)} sentence(s) listing >=4 paired numbers/labels, e.g. [{tab_recitals[0][0]}w, {tab_recitals[0][1]} decimals] '{tab_recitals[0][2]}...'). Compress into a clean range ('median 28-42 um vs 82 um' or 'AUROC 0.71-0.83') + top 1-2 biological headlines + '(Fig. X)'!"))
+        um_hits = V15_UM_RE.findall(clean_res)
+        um_rate = round(1000.0 * len(um_hits) / clean_wc, 1)
+        if len(um_hits) > 12 and um_rate > 3.0:
+            top_um = sorted({h: um_hits.count(h) for h in set(um_hits)}.items(), key=lambda x: -x[1])[:5]
+            findings.append(("WARN", f"Micrometer/resolution spec spam in Results ({len(um_hits)} hits = {um_rate}/1kw vs 321 Spatial/Imaging CNS papers P90=6 hits / 1.43/1kw; top={top_um}). State platform/tile resolution ('8-um spatial', '55-um spots', '40-um radius') ONCE (or in Methods) and use natural spatial language ('perivascular', 'adjacent to vessels', 'distal') thereafter!"))
+
+        # Concept-Glossary, Prose Normalization-Unit & Math-Symbol-in-Prose Gate (v1.5)
+        norm_unit_hits = re.findall(r"\b(?:CPM|CP1K|TPM|FPKM|RPKM|UMI\s+depth|bin\s+UMI)\b", clean_res)
+        if norm_unit_hits:
+            findings.append(("WARN", f"Normalization unit / raw sequencing count leaked into Results prose ({len(norm_unit_hits)} hit(s): {norm_unit_hits[:5]}). Write '*GENE* expression' or '*GENE* transcripts' in prose and keep CPM/TPM/UMI on plot axes and in Methods!"))
+        red_ineq = re.findall(r"\b(?:within\s+[≤<]|above\s+[≥>]|below\s+[≤<]|at least\s+[≥>])", clean_res, re.I)
+        if red_ineq:
+            findings.append(("WARN", f"Redundant prose-plus-math inequality ('within <=50 um' etc., {len(red_ineq)} hit(s): {red_ineq[:5]}). Define spatial zones once in a Concept Glossary (or compact schematic subpanel) and write 'proximal' / 'perivascular' / 'within 50 um' in natural prose!"))
+        formula_rep = re.findall(r"\b[A-Z]{2,4}\d+\s*[−\-]\s*[A-Z]{2,4}\d+\b", clean_res)
+        if len(formula_rep) >= 5:
+            top_f = sorted({x: formula_rep.count(x) for x in set(formula_rep)}.items(), key=lambda t: -t[1])[:3]
+            findings.append(("WARN", f"Repeated inline algebraic formula in Results prose ({len(formula_rep)}x: {top_f}). Pre-define a biological concept name once (e.g. 'plasticity score (Module A - Module B)') and use the natural term thereafter!"))
+        bin_hits = re.findall(r"\b(?:epithelial|stromal|malignant|spatial|marker-positive)\s+bins?\b", clean_res, re.I)
+        if len(bin_hits) >= 4:
+            findings.append(("WARN", f"Technical spatial-bin abstraction repeated in Results prose ({len(bin_hits)}x, e.g. {bin_hits[:4]}). Define spatial capture spots once, then refer to biological tissue/cells ('perivascular tumour cells', 'adjacent stroma')!"))
 
         # 1c. Per-Journal Paren-Stripped Pure-Prose Length & Parenthesis Composition Audit (n=1,436 papers!)
         pm = analyze_parens(clean_res)
@@ -880,6 +1062,80 @@ def audit_results(text: str, spec: dict, journal: str):
         if len(r_all_sents) >= 40 and len(tiny_frag) >= 6:
             findings.append(("WARN", f"Artificial ultra-short telegraph fragments in Results ({len(tiny_frag)} sentences <=7w, e.g. '{tiny_frag[0][:50]}'). Build burstiness with natural 11-17w observational sentences from references/08 Scenario 24 instead of 4-6w headlines!"))
 
+        # --- v1.5 ALL-SENTENCE Opener Monotony, Storytelling DNA, Canonical Marker Restraint & Wet-Lab Firewall ---
+        if len(r_all_sents) >= 20:
+            nr = len(r_all_sents)
+            ger_excl_all = {"during", "following", "including", "regarding", "concerning", "according", "timing", "signaling", "signalling", "binding", "staining", "imaging", "profiling", "sequencing", "clustering", "modeling", "modelling", "mapping", "gating", "splicing", "folding", "aging", "ring", "lung", "string"}
+            ger_all_n = sum(1 for s in r_all_sents if (m0 := re.match(r"^([A-Z][a-z]+ing)\b", s)) and m0.group(1).lower() not in ger_excl_all)
+            across_all_n = sum(1 for s in r_all_sents if re.match(r"^(?:Across|Within|Under)\b", s))
+            wenext_all_n = sum(1 for s in r_all_sents if re.match(r"^We\s+(?:next|then|also|further)\b", s))
+            ger_all_pct = round(100.0 * ger_all_n / nr, 1)
+            across_all_pct = round(100.0 * across_all_n / nr, 1)
+            wenext_all_pct = round(100.0 * wenext_all_n / nr, 1)
+            findings.append(("INFO", f"Results ALL-sentence openers ({nr} sents): gerund={ger_all_pct}% (CNS P90=4.2%) | 'Across/Within/Under'={across_all_pct}% (CNS P90=1.0%) | 'We next/then/also/further'={wenext_all_pct}% (CNS P90=3.9%)."))
+            if ger_all_pct > 11.0:
+                findings.append(("FAIL", f"Severe all-sentence gerund/participle opener overuse in Results ({ger_all_n}/{nr} = {ger_all_pct}% > 11% vs CNS med 1.7%, P90=4.2%; e.g. 'Comparing/Combining/Fitting/Scanning...'). Lead with biological entities or active questions!"))
+            elif ger_all_pct > 7.0:
+                findings.append(("WARN", f"High all-sentence gerund/participle opener rate in Results ({ger_all_n}/{nr} = {ger_all_pct}% > 7% vs CNS P90=4.2%). Replace mid-paragraph '-ing' openings with clear biological subjects."))
+            if across_all_pct > 4.0:
+                findings.append(("WARN", f"Repetitive 'Across / Within / Under' prepositional openers in Results ({across_all_n}/{nr} = {across_all_pct}% > 4% vs CNS med 0.0%, P90=1.0%). Stop leading sentences with cohort/sample prepositions — promote the biological finding to subject!"))
+            if wenext_all_pct > 5.5:
+                findings.append(("WARN", f"High all-sentence 'We next/then/also/further' choreography ({wenext_all_n}/{nr} = {wenext_all_pct}% > 5.5% vs CNS med 1.5%, P90=3.9%)."))
+
+            # Storytelling DNA (calibrated on 249 Tier-1 Nature/Cell/Science/Cancer Cell papers!)
+            tour_pct = round(100.0 * sum(1 for s in r_all_sents if V15_TOUR_OPENER_RE.match(s)) / nr, 1)
+            qc_pct = round(100.0 * sum(1 for s in r_all_sents if V15_QC_SENT_RE.search(s)) / nr, 1)
+            mech_1k = round(1000.0 * len(V15_MECH_VERB_RE.findall(clean_res)) / clean_wc, 2)
+            stat_1k = round(1000.0 * len(V15_STAT_VERB_RE.findall(clean_res)) / clean_wc, 2)
+            bio_stat_ratio = round(mech_1k / max(0.1, stat_1k), 2)
+            interp_1k = round(1000.0 * len(V15_INTERP_RE.findall(clean_res)) / clean_wc, 2)
+            meth_j_1k = round(1000.0 * len(V15_METH_JARGON_RES_RE.findall(clean_res)) / clean_wc, 2)
+            findings.append(("INFO", f"Storytelling DNA (vs 249 Tier-1 CNS): tour-guide openers={tour_pct}% (med 1.5%) | QC/scaffolding={qc_pct}% (med 0.0%) | bio/stat verb ratio={bio_stat_ratio} ({mech_1k}/{stat_1k}/1kw; med 0.77) | reasoning/interp={interp_1k}/1kw (med 1.28) | methods-jargon={meth_j_1k}/1kw (P90 0.69)."))
+            if tour_pct > 20.0:
+                findings.append(("FAIL", f"Data-showcase 'museum tour-guide' prose in Results ({tour_pct}% tour-guide openers > 20% vs Tier-1 CNS median 1.5%!). Reframe paragraphs around biological actors & inquiry questions instead of 'Across N cohorts... / Scanning... / Fitting... / We next evaluated...'!"))
+            elif tour_pct > 12.0:
+                findings.append(("WARN", f"Elevated tour-guide data-catalog openers in Results ({tour_pct}% > 12% vs Tier-1 CNS median 1.5%). Promote biological actors and hypothesis-driven pivots to sentence subjects."))
+            if qc_pct > 10.0:
+                findings.append(("FAIL", f"Excessive QC / grid-sweep / benchmark scaffolding inside Main Results ({qc_pct}% of sentences > 10% vs Tier-1 CNS median 0.0%!). Apply the 85/10/5 rule: compress parameter sweeps, sensitivity checks & negative controls into <=1 crisp sentence + '(Supplementary Fig. X)' and move details to Methods!"))
+            elif qc_pct > 6.0:
+                findings.append(("WARN", f"High QC/validation scaffolding share in Results ({qc_pct}% > 6% vs Tier-1 CNS median 0.0%); condense robustness checks into brief clauses and move technical validation details to Methods/Supplement."))
+            if bio_stat_ratio < 0.35 or stat_1k > 11.0:
+                findings.append(("WARN", f"Data-report verb imbalance in Results (bio/stat verb ratio={bio_stat_ratio} < 0.35; stat verbs={stat_1k}/1kw vs Tier-1 CNS med 5.4/1kw, ratio 0.77). Replace analytical operations ('correlated/mapped/scored/evaluated/fitted') with active biological phenomena where evidenced!"))
+            if interp_1k < 0.45:
+                findings.append(("WARN", f"Sparse biological reasoning / sense-making in Results ({interp_1k}/1kw < 0.45 vs Tier-1 CNS med 1.28/1kw, NC med 0.60/1kw). Pause every 1-2 paragraphs to explain what the finding means biologically or what hypothesis it triggers next!"))
+            if meth_j_1k > 4.0:
+                findings.append(("WARN", f"Methods/engineering pipeline jargon leaking into Results ({meth_j_1k}/1kw > 4.0 vs CNS P90=0.69/1kw). Move architecture, grid-search, model-fitting and tissue-mask details to Methods."))
+
+        # Canonical Single-Lineage Marker-Prefix Restraint (n=1,464 CNS: CD31+ vessels P90=2, a-SMA+ stroma P90=3, PanCK+ P90=2; total Marker+ P90=13.6/1kw)
+        res_m_txt = re.sub(r"\$\^\+\$", "+", re.sub(r"\$\^[-−]\$", "-", re.sub(r"\$\^\{[^}]+\}\$|\*\*|\*|`", "", "\n".join(prose_lines))))
+        rep_canon = []
+        for lbl, pat in V15_CANONICAL_MARKER_PATS:
+            cnt = len(re.findall(pat, res_m_txt))
+            if cnt > 2:
+                rep_canon.append(f"{lbl} ({cnt}x)")
+        mplus_n = len(re.findall(r"\b[A-Za-z0-9α-ωΑ-Ω\-]{2,12}\+(?=\s|$|[.,;:\)])", res_m_txt))
+        mplus_rate = round(1000.0 * mplus_n / clean_wc, 1)
+        if rep_canon:
+            findings.append(("WARN", f"Redundant canonical single-lineage marker prefixes in Results ({', '.join(rep_canon)}; CNS P90 <=2-3x). When a marker defines ONE un-subdivided lineage (CD31=vessels, α-SMA=stroma, PanCK=tumour), state the marker ONCE on first definition and use plain biology ('vessels', 'stroma', 'tumour cells') thereafter!"))
+        if mplus_rate > 14.0:
+            findings.append(("WARN", f"High 'Marker+' label density in Results ({mplus_n} hits = {mplus_rate}/1kw > 14.0 vs CNS med 1.4, P90 13.6/1kw); reads like bioinformatics table headers — drop redundant markers on un-subdivided lineages."))
+
+        # Wet-Lab Perturbation Firewall (Non-perturbation Results paragraphs asserting unperturbed biochemical causality!)
+        raw_r_paras = [p.strip() for p in re.split(r"\n{2,}", text) if count_words(p) >= 25 and not p.strip().startswith("##")]
+        unpert_hits = []
+        for rp in raw_r_paras:
+            rpc = re.sub(r"\$\^\{[^}]+\}\$|\*\*|\*|`", "", rp)
+            if not V15_WETLAB_PERTURB_RE.search(rpc):
+                mh = V15_UNPERTURBED_MECH_RE.findall(rpc)
+                if mh:
+                    unpert_hits.extend(mh)
+        if unpert_hits:
+            findings.append(("FAIL", f"Wet-Lab Perturbation Firewall violation in non-perturbation Results paragraph(s): unperturbed biochemical/causal mechanism claim(s) {sorted(set(unpert_hits))[:4]} without wet-lab perturbation/cleavage assay! In Results, restrict unperturbed omics/spatial findings strictly to co-expression / spatial co-localization, and place mechanistic cleavage hypotheses in Discussion as explicitly hedged hypotheses."))
+
+    res_bt = _find_prose_backticks(text)
+    if res_bt:
+        findings.append(("WARN", f"Markdown code backticks leaked into Results prose ({len(res_bt)} hits: {res_bt[:5]}); use plain upright or italic publication typography."))
+
     scan_chinglish(text, findings)
     return findings
 
@@ -918,15 +1174,35 @@ def audit_discussion(text: str, spec: dict, journal: str):
         findings.append(("INFO", f"Discussion citations: {len(du)} unique refs ({dm} mentions, {ddens}/100w; CNS median: 20 unique / +12 NEW, 1.9/100w)."))
     if wc >= 350 and len(du) < spec["disc_ref_min"]:
         findings.append(("WARN", f"Discussion is under-cited ({len(du)} unique refs < {journal} floor {spec['disc_ref_min']}; CNS median 20 including +11-14 NEW trial/cross-cancer/reconciliation refs)."))
-    # Discussion High-Grounding Human CNS Opener Check (550 flagship papers; real human median ~65-74%)
-    dsents = split_sents(re.sub(r"\$\^\{[^}]+\}\$|\*\*|\*", "", text))
-    if len(dsents) >= 10:
-        disc_open_re = re.compile(r"^(?:In (?:this|our|the present|the current) study|In (?:line|contrast|addition|summary|conclusion|support|agreement)|Consistent with|This (?:is consistent|suggests|indicates|may|pattern|finding|study)|These (?:findings|results|data|observations)|Our (?:data|findings|results|study)|We (?:found|show|demonstrate|observed|identified|speculate|propose|hypothesize|have shown)|Here,?\s+we|Together,?|Taken together|However,?|Nevertheless,?|Importantly,?|Notably,?|Interestingly,?|Although\b|While\b|Whereas\b|Unlike\b|First,|Second,|Third,|Finally,|Future (?:studies|work)|Previous (?:studies|reports|work)|Prior (?:studies|reports|work)|A (?:recent|key|notable)|It is (?:important|notable|worth)|To our knowledge|Furthermore,?|Moreover,?|Thus,?|Therefore,?|By contrast)", re.I)
-        grounded_d = sum(1 for s in dsents if disc_open_re.match(s.strip()))
-        dpct = round(100.0 * grounded_d / len(dsents), 1)
-        findings.append(("INFO", f"Discussion CNS opener grounding: {grounded_d}/{len(dsents)} sentences ({dpct}%; target >=55% using verified 550-paper Discussion openers)."))
-        if dpct < 45.0:
-            findings.append(("WARN", f"Low Discussion CNS opener grounding ({dpct}% < 45%; avoids abstract nominalized openings). Replace abstract openings with high-frequency 550-paper CNS stems: {' | '.join(CNS_DISC_OPENER_MODELS[:6])}"))
+    # Discussion Sentence Rhythm & Anti-Template Opener Cap (v1.5: replaces perverse >=55% template rule!)
+    # Calibrated on 1,409 CNS / 176 Nat Commun Discussions: med sent len=23.5w (NC 22.0w), >=40w=8.5% (NC 7.3%), <=18w=28.6% (NC 34.0%), formulaic openers med=4.5% (P90=11.1%)!
+    dsents = split_sents(re.sub(r"\$\^\{[^}]+\}\$|\*\*|\*|`", "", text))
+    if len(dsents) >= 8:
+        dlens = sorted(len(s.split()) for s in dsents)
+        d_med = dlens[len(dlens) // 2] if len(dlens) % 2 == 1 else round(0.5 * (dlens[len(dlens) // 2 - 1] + dlens[len(dlens) // 2]), 1)
+        d_mean = round(sum(dlens) / len(dlens), 1)
+        d_short18 = round(100.0 * sum(1 for l in dlens if l <= 18) / len(dlens), 1)
+        d_long40 = round(100.0 * sum(1 for l in dlens if l >= 40) / len(dlens), 1)
+        d_max = max(dlens)
+        findings.append(("INFO", f"Discussion sentence rhythm ({len(dsents)} sents): median={d_med}w (CNS med 23.5w, NC 22.0w) | mean={d_mean}w | <=18w={d_short18}% (NC med 34.0%) | >=40w={d_long40}% (NC med 7.3%) | max={d_max}w."))
+        if d_med > 32.0:
+            findings.append(("FAIL", f"Discussion sentence length bloat (median={d_med}w > 32w FAIL vs CNS med 23.5w / NC 22.0w; {d_long40}% >=40w). Split stacked Discussion sentences at ';', 'whereas', 'while V-ing' and ':' into crisp 1-idea sentences (target 20-26w median)!"))
+        elif d_med > 28.0 or d_long40 > 20.0:
+            findings.append(("WARN", f"Heavy Discussion sentences (median={d_med}w [target 20-26w], >=40w={d_long40}% [cap <=15-20%], max={d_max}w). Break multi-clause sentences into shorter scholarly prose."))
+        if d_short18 < 16.0:
+            findings.append(("WARN", f"Too few crisp short sentences in Discussion (<=18w={d_short18}% < 16% vs CNS med 28.6% / NC 34.0%); mix punchy 12-18w topic/insight sentences for natural human cadence."))
+
+        disc_formulaic_re = re.compile(r"^(?:Consistent with|In line with|In contrast to|Whereas\b|Together,|Taken together,|Furthermore,|Importantly,|Notably,|Similarly,|Finally,)", re.I)
+        n_form = sum(1 for s in dsents if disc_formulaic_re.match(s.strip()))
+        form_pct = round(100.0 * n_form / len(dsents), 1)
+        findings.append(("INFO", f"Discussion formulaic transition openers: {n_form}/{len(dsents)} ({form_pct}%; CNS med 4.5%, P90=11.1%, cap <=18%)."))
+        if form_pct > 25.0:
+            findings.append(("FAIL", f"Template-chained Discussion openers ({n_form}/{len(dsents)} = {form_pct}% > 25% vs CNS med 4.5% / P90 11.1%). Stop opening sentences with 'Consistent with / In line with / Furthermore / Importantly / Notably / Whereas'; lead directly with the biological idea or question!"))
+        elif form_pct > 18.0:
+            findings.append(("WARN", f"Elevated formulaic Discussion openers ({form_pct}% > 18% vs CNS P90=11.1%); vary with direct thematic subject openings."))
+    d_bt = _find_prose_backticks(text)
+    if d_bt:
+        findings.append(("WARN", f"Markdown code backticks leaked into Discussion ({d_bt[:5]}); use plain publication typography."))
     # Discussion Multi-Paragraph 'First, ... Second, ...' Enumeration & Epistemic Nuance Checks (1,401 papers: >=3 enum paras = 0.0-0.1%!)
     enum_paras = sum(1 for p in paras if re.search(r"\bFirst,", p) and re.search(r"\bSecond,", p))
     if enum_paras >= 2:
@@ -973,6 +1249,16 @@ def audit_cover_letter(text: str, spec: dict, journal: str):
         findings.append(("WARN", "Cover Letter mentions journal scope generically without citing 1-2 specific recent papers ('Author et al., 2024/2025') published in the target journal."))
     if re.search(r"\b[Pp]\s*[<=>]\s*0\.\d+", re.sub(r"\*", "", text)):
         findings.append(("WARN", "Raw P value detected in Cover Letter; keep editor pitch conceptual and effect-size driven (no raw P-value dumps)."))
+    cov_paras = [p.strip() for p in re.split(r"\n{2,}", text.strip()) if count_words(p) >= 20]
+    wall_p = [count_words(p) for p in cov_paras if count_words(p) > 125]
+    if wall_p:
+        findings.append(("WARN", f"Wall-of-text Cover Letter paragraph(s) ({wall_p} words > 125w); editors skim in 30s — split into concise 60-100w paragraphs (never paste a dense mini-abstract)."))
+    cov_long_s = [s for s in split_sents(re.sub(r"\*\*|\*|`", "", text)) if len(s.split()) > 42]
+    if cov_long_s:
+        findings.append(("WARN", f"{len(cov_long_s)} overly long Cover Letter sentence(s) (>42w, max={max(len(s.split()) for s in cov_long_s)}w); tighten for 30-second editorial skimmability."))
+    cov_bt = _find_prose_backticks(text)
+    if cov_bt:
+        findings.append(("WARN", f"Markdown code backticks leaked into Cover Letter ({cov_bt[:5]}); use plain prose."))
     return findings
 
 
@@ -1002,6 +1288,9 @@ def _audit_single_caption(text: str, spec: dict, journal: str, prefix: str = "")
             findings.append(("WARN", f"{prefix}Scale bar mentioned without an explicit numeric physical unit (e.g., 'Scale bar, 100 um' or 'Scale bar, 1 cm')."))
     if re.search(r"\*\*[pqP]\*\s*[<=>]", text):
         findings.append(("WARN", f"{prefix}Broken Markdown bold/italic collision around significance stars (e.g., '**q* < 0.01'); escape asterisks '\\*\\*q < 0.01' or use plain notation."))
+    cap_bt = _find_prose_backticks(text)
+    if cap_bt:
+        findings.append(("WARN", f"{prefix}Markdown code backticks inside Figure Legend ({len(cap_bt)} hits, e.g. {cap_bt[:4]}); use plain publication typography."))
     return findings
 
 
@@ -1082,6 +1371,14 @@ def audit_methods(text: str, spec: dict, journal: str):
     placeholders = re.findall(r"\[(?:Supplier|Cat#|TODO|Zenodo DOI|GEO / GSA|accession placeholder)[^\]]*\]", text, re.I)
     if placeholders:
         findings.append(("WARN", f"Unfilled submission placeholder(s) detected in Methods ({len(placeholders)}): {placeholders[:5]} — fill prior to submission."))
+    m_clean = re.sub(r"\$\^\{[^}]+\}\$|\$_\{[^}]+\}\$|\*\*|\*|`", "", text)
+    m_banned = re.findall(r"\b(quarantined|audited|audits?|zero[- ]leakage|outcome[- ]blind|zero[- ]outcome[- ]peeking|over[- ]optimistic|locked\s+(?:strictly|patient|five[- ]fold|28|parameter))\b", m_clean, re.I)
+    if m_banned:
+        findings.append(("WARN", f"AI/defensive jargon leaked into Methods ({len(m_banned)} hits: {sorted(set(x.lower() for x in m_banned))[:6]}); use standard scientific wording ('independent validation', 'evaluated', 'fixed/predefined')."))
+    m_sents = split_sents(m_clean)
+    m_monsters = [len(s.split()) for s in m_sents if len(s.split()) > 75]
+    if m_monsters:
+        findings.append(("WARN", f"{len(m_monsters)} monster sentence(s) >75w in Methods (max={max(m_monsters)}w); split dense cohort/parameter lists into crisp sentences or a Supplementary Table."))
     return findings
 
 
@@ -1382,6 +1679,9 @@ def run_audit(section: str, journal: str, text: str) -> int:
                     total_fail += 1
                 else:
                     total_warn += 1
+            if count_words(parts["discussion"]) >= 600 and disc_new < 8:
+                print(f"  [WARN] Discussion introduces only +{disc_new} NEW unique ref(s) (recycled={len(du)-disc_new}; CNS median=+12 NEW!). Add comparative clinical trials, prior-art contrasts & cross-cancer literature instead of recapping Intro/Results references.")
+                total_warn += 1
             # Orphan / Missing Reference Cross-Check against # References list
             if "references" in parts:
                 listed_nums = {int(m.group(1)) for m in re.finditer(r"^\s*(\d{1,3})\.\s+", parts["references"], re.M)}
@@ -1461,6 +1761,115 @@ def run_audit(section: str, journal: str, text: str) -> int:
             if len(h2_hits) >= 3:
                 print(f"  [WARN] Zero-corpus 2-part modifier stacks ({len(h2_hits)} hit(s); pulls 2-gram grounding below 73-76% CNS median). Unpack using positive prepositional frames (references/08 Scenario 21): {suggest_lexicon_fixes(h2_hits, CNS_2PART_STACK_REPLACEMENTS, 8)}.")
                 total_warn += 1
+
+            # --- v1.5 Universal Corpus-Percentile Readability, Anti-Defensive, Clause-Jamming & Wet-Lab Firewall ---
+            body_k = max(0.1, main_wc / 1000.0)
+            # 1. Clause-jamming connectors & debate-club contrast density
+            while_ving_n = len(re.findall(r"\bwhile\s+[a-z]+ing\b", main_clean, re.I))
+            alongside_n = len(re.findall(r"\balongside\b", main_clean, re.I))
+            contrast_n = len(V15_CONTRAST_RE.findall(main_clean))
+            wv_1k, al_1k, ct_1k = round(while_ving_n / body_k, 2), round(alongside_n / body_k, 2), round(contrast_n / body_k, 2)
+            print(f"  [INFO] Multi-clause jamming & debate tone: 'while V-ing'={wv_1k}/1kw (P90=0.49) | 'alongside'={al_1k}/1kw (P90=0.21) | contrast markers={ct_1k}/1kw (NC med=2.01, CNS P90=4.22).")
+            if wv_1k > 1.0:
+                print(f"  [WARN] Heavy 'while + V-ing' clause-jamming ({while_ving_n}x = {wv_1k}/1kw > 1.0 vs CNS P90=0.49/1kw); split stacked secondary actions into separate crisp sentences.")
+                total_warn += 1
+            if al_1k > 0.7:
+                print(f"  [WARN] Heavy 'alongside' additive cramming ({alongside_n}x = {al_1k}/1kw > 0.7 vs CNS P90=0.21/1kw); break piggybacked findings into clean independent clauses.")
+                total_warn += 1
+            if ct_1k > 5.0:
+                print(f"  [WARN] Debate-club contrast overload ({contrast_n}x = {ct_1k}/1kw > 5.0 vs CNS P90=4.22 / NC med 2.01/1kw); reduce constant 'whereas / conversely / instead / rather than' sparring.")
+                total_warn += 1
+
+            # 2. Generalized 5-Category Defensive Clause Density (CNS med=2.96, P90=4.95; NC med=2.32/1kw!)
+            def_counts = {cname: len(re.findall(cpat, main_clean, re.I)) for cname, cpat in V15_DEFENSIVE_CATS}
+            def_tot = sum(def_counts.values())
+            def_1k = round(def_tot / body_k, 2)
+            print(f"  [INFO] Generalized defensive-clause density: {def_tot} hits ({def_1k}/1kw; CNS med=2.96, P90=4.95, NC med=2.32) | breakdown={def_counts}.")
+            if def_1k > 7.5:
+                print(f"  [FAIL] Severe defensive/pre-rebuttal prose overload ({def_1k}/1kw > 7.5 FAIL vs CNS P90=4.95/1kw!). Move leakage/confounder/re-estimation shields to Methods and write confident biological prose!")
+                total_fail += 1
+            elif def_1k > 5.5:
+                print(f"  [WARN] Elevated defensive-clause density ({def_1k}/1kw > 5.5 vs CNS P90=4.95/1kw); trim redundant 'rather than / strictly / held-out / without retraining / after adjusting' repetition.")
+                total_warn += 1
+
+            # 3. Generalized Hyphen + En-Dash Compound Modifier Density & Elevated Pseudo-CNS Buzzword Family
+            ns_hyphs = _nonstandard_compounds(main_clean)
+            ns_hyph_1k = round(len(ns_hyphs) / body_k, 1)
+            buzz_hits = V15_ELEVATED_BUZZ_RE.findall(main_clean)
+            buzz_1k = round(len(buzz_hits) / body_k, 2)
+            print(f"  [INFO] Non-standard hyphen/en-dash compounds: {len(ns_hyphs)} ({ns_hyph_1k}/1kw; cap <=32/1kw) | elevated AI-register buzzwords: {len(buzz_hits)} ({buzz_1k}/1kw; CNS med=0.74, P90=1.85).")
+            if ns_hyph_1k > 32.0:
+                top_h = sorted({h: ns_hyphs.count(h) for h in set(ns_hyphs)}.items(), key=lambda x: -x[1])[:8]
+                print(f"  [WARN] Heavy hyphen/en-dash compound modifier stacking ({ns_hyph_1k}/1kw > 32/1kw; top={top_h}). Unpack chained modifiers ('pathway-receptor', 'stroma-encased', 'single-modality') into plain prepositional English!")
+                total_warn += 1
+            if buzz_1k > 3.0:
+                top_b = sorted({b.lower(): [x.lower() for x in buzz_hits].count(b.lower()) for b in set(x.lower() for x in buzz_hits)}.items(), key=lambda x: -x[1])[:8]
+                print(f"  [WARN] Elevated AI/pseudo-CNS buzzword saturation ({len(buzz_hits)} hits = {buzz_1k}/1kw > 3.0 vs CNS P90=1.85/1kw; top={top_b}). Replace with plain concrete biological verbs and nouns.")
+                total_warn += 1
+
+            # 4. Cross-Section Wet-Lab Perturbation Firewall (Title / Abstract / Subheadings vs Actual Perturbations)
+            front_claims = " ".join(parts.get(k, "") for k in ("title", "abstract", "subheadings"))
+            front_clean = re.sub(r"\$\^\{[^}]+\}\$|\*\*|\*|`", "", front_claims)
+            prot_claim = re.search(
+                r"\b((?:protease|metalloproteinase|enzymatic)\s+(?:niche|sleeve|rim|axis)s?[^\.]{0,80}(?:decoupl|driv|activat|sustain|cleav|caus|reprogram|induc)|[A-Z][A-Z0-9]{2,8}\s+(?:cleav(?:es?|ing)|proteolytically\s+activat\w+)[^\.]{0,60})",
+                front_clean,
+                re.I,
+            )
+            if prot_claim:
+                evidence_pool = parts.get("results", "") + "\n" + parts.get("methods", "")
+                prot_perturbed = bool(
+                    re.search(
+                        r"\b(?:protease|metalloproteinase|enzyme)[^\.]{0,90}(?:knockdown|knockout|\bko\b|\bkd\b|shrna|sirna|crispr|inhibitor|blockade|cleavage assay|proteolysis assay|recombinant)|(?:knockdown|knockout|shrna|sirna|crispr|inhibitor|cleavage assay|proteolysis assay|recombinant)[^\.]{0,90}\b(?:protease|metalloproteinase|enzyme)",
+                        evidence_pool,
+                        re.I,
+                    )
+                )
+                if not prot_perturbed:
+                    print(f"  [FAIL] Wet-Lab Perturbation Firewall (Title/Abstract/Subheading): '{prot_claim.group(0)[:95]}' asserts a causal enzymatic/protease mechanism without ANY enzyme KO/KD/inhibitor or biochemical cleavage assay in Results/Methods! Anchor causal Title/Abstract claims strictly to the experimentally perturbed axis and frame unperturbed omics associations as spatial co-enrichment.")
+                    total_fail += 1
+
+            # 5. Subtle Grammar & Formatting Sanity (duplicated noun after 'across/in', dangling singular 'Instead, it')
+            dup_noun = re.findall(r"\b\d+\s+(tumou?rs?|patients|samples|cohorts|slides)\s+across\s+[^\.]{1,40}\b\1\b|\b([a-z]{3,})\s+\2\b", main_clean, re.I)
+            if dup_noun:
+                clean_dup = [next(x for x in t if x) for t in dup_noun]
+                print(f"  [WARN] Likely duplicated word/noun inside same clause ({clean_dup[:4]}); check for phrasing slips like '120 tumours across ... tumours'.")
+                total_warn += 1
+            all_main_sents = split_sents(main_clean)
+            for idx_s in range(1, len(all_main_sents)):
+                if re.match(r"^(?:Instead|However|Conversely),\s+it\b", all_main_sents[idx_s]):
+                    prev_s = all_main_sents[idx_s - 1]
+                    if re.match(r"^(?:Untreated|Baseline|Responding|Non-responding|These|Those|[A-Z][a-z]+\s+[A-Z0-9\-]+\s+)?[A-Za-z0-9\-]+\s+(?:tumou?rs|patients|cells|lesions|samples|biopsies)\b", prev_s):
+                        print(f"  [WARN] Possible dangling singular pronoun 'it' after plural subject: '{prev_s[:70]}' -> '{all_main_sents[idx_s][:70]}'")
+                        total_warn += 1
+                        break
+
+            # 6. Top-N Overloaded Sentences Locator (Exact Section, Word Count & Split Triggers!)
+            sec_p95 = [("Abstract", parts.get("abstract", ""), 41), ("Intro", parts.get("intro", ""), 45), ("Results", parts.get("results", ""), 48), ("Discussion", parts.get("discussion", ""), 46)]
+            overloaded = []
+            for s_lbl, s_raw, p95_w in sec_p95:
+                s_cl = re.sub(r"^##+\s+.*$", "", s_raw, flags=re.M)
+                s_cl = re.sub(r"\$\^\{[^}]+\}\$|\$_\{[^}]+\}\$|\*\*|\*|`", "", s_cl)
+                for sent in split_sents(s_cl):
+                    sw = len(sent.split())
+                    n_p = len(re.findall(r"\([^()]{1,180}\)", sent))
+                    n_cmp = len(_nonstandard_compounds(sent))
+                    reasons = []
+                    if sw > p95_w:
+                        reasons.append(f"{sw}w>P95({p95_w}w)")
+                    if n_p >= 4:
+                        reasons.append(f"{n_p} parens")
+                    if sw >= 38 and n_cmp >= 3:
+                        reasons.append(f"{n_cmp} compounds")
+                    if reasons:
+                        overloaded.append((sw + n_p * 3 + n_cmp * 2, s_lbl, sw, ", ".join(reasons), sent[:115]))
+            if overloaded:
+                overloaded.sort(key=lambda x: -x[0])
+                print(f"\n[OVERLOADED SENTENCE LOCATOR — {len(overloaded)} sentence(s) exceeding CNS P95 / multi-load gates]")
+                for _, s_lbl, sw, rsn, prev_t in overloaded[:8]:
+                    print(f"  - [{s_lbl:10s}] ({rsn}): {prev_t}...")
+                if len(overloaded) >= 12:
+                    print(f"  [WARN] {len(overloaded)} overloaded sentences across manuscript (>=12); run a dedicated Pass-2 De-clutter & Split pass before submission.")
+                    total_warn += 1
             # Detect named public cohorts/tools in Results missing citations
             named_tools = sorted(set(re.findall(r"\b(Seurat|Scanpy|Harmony|UCell|ESTIMATE|VALIS|edgeR|DESeq2|DepMap|PRISM|GDSC2|CCLE|RCTD|CellChat|CellPhoneDB|NicheNet|SCENIC|Slingshot|Monocle|H-optimus-0|UNI2?-h?|CONCH|MUSK|phikon-v2|Virchow|TCGA-[A-Z]{2,5}|GSE\d{4,7}|NCT\d{6,9})\b", parts["results"])))
             if named_tools and len(ru) < spec["res_ref_min"]:
@@ -1504,26 +1913,30 @@ def run_audit(section: str, journal: str, text: str) -> int:
             def _tag(ok_bull: bool, ok_safe: bool) -> str:
                 return "BULLSEYE" if ok_bull else ("EDGE->pull to median" if ok_safe else "OUT-OF-RANGE")
 
-            sc_nonp_n = len(re.findall(r"(?:\bn\s*=\s*\d+(?:,\d+)*|\b(?:AUC|AUROC|C-?index|HR|OR|NES|ARI|r|ρ|rho|log2?FC)\s*[=<>≤≥]\s*[-−+]?[0-9\.])", res_clean_sc, re.I))
-            sc_nonp_rate = round(1000.0 * sc_nonp_n / res_wc_sc, 1)
-            sc_nonp_med = spec["nonp_med"]
-            sc_nonp_bull = spec["nonp_bull"]
-            sc_nonp_safe = spec["nonp_warn"]
+            sc_eff_n = len(re.findall(r"\b(?:AUC|AUROC|C-?index|HR|OR|NES|ARI|r|ρ|rho|log2?FC)\s*[=<>≤≥]\s*[-−+]?[0-9\.]", res_clean_sc, re.I))
+            sc_eff_rate = round(1000.0 * sc_eff_n / res_wc_sc, 1)
+            sc_dec_rate = round(1000.0 * len(V15_DEC_RE.findall(_strip_fig_refs_for_nums(res_clean_sc))) / res_wc_sc, 1)
+            sc_dsents = split_sents(disc_clean_sc)
+            sc_dlens = sorted(len(s.split()) for s in sc_dsents) if sc_dsents else [24]
+            sc_dmed = sc_dlens[len(sc_dlens) // 2] if len(sc_dlens) % 2 == 1 else round(0.5 * (sc_dlens[len(sc_dlens) // 2 - 1] + sc_dlens[len(sc_dlens) // 2]), 1)
+            sc_tour = round(100.0 * sum(1 for s in res_sents_sc if V15_TOUR_OPENER_RE.match(s)) / max(1, len(res_sents_sc)), 1)
+            sc_qc = round(100.0 * sum(1 for s in res_sents_sc if V15_QC_SENT_RE.search(s)) / max(1, len(res_sents_sc)), 1)
+            sc_bio_stat = round(len(V15_MECH_VERB_RE.findall(res_clean_sc)) / max(1, len(V15_STAT_VERB_RE.findall(res_clean_sc))), 2)
 
-            print(f"\n[HUMAN CNS MEDIAN SCORECARD — Target: {journal} | Aim for BULLSEYE, Not Just Ceiling!]")
+            print(f"\n[HUMAN CNS MEDIAN SCORECARD v1.5 — Target: {journal} | Readability + Storytelling + Rigor]")
             print(f"  - Main Pure Prose (w)   : {main_pure_sc:5d} | Target ~{spec['main_target_w']}w raw (Pure >= {spec['main_pure_min']}w) -> [{_tag(main_pure_sc >= spec['main_pure_min'] and main_raw_sc <= spec['main_max_w'] + 400, main_pure_sc >= int(spec['main_pure_min'] * 0.85))}]")
             print(f"  - Res Paren Share (%)   : {pm_sc['paren_share_pct']:5.1f} | Med {spec['paren_share_med']:4.1f}% (Lim <= {spec['paren_share_warn']:4.1f}%) -> [{_tag(pm_sc['paren_share_pct'] <= spec['paren_share_med'] + 3.0, pm_sc['paren_share_pct'] <= spec['paren_share_warn'])}]")
-            print(f"  - Res NF-Num '()' (/1kw): {pm_sc['nf_num_1kw']:5.1f} | Med {spec['paren_nfnum_med']:4.1f}  (Lim <= {spec['paren_nfnum_warn']:4.1f})  -> [{_tag(pm_sc['nf_num_1kw'] <= spec['paren_nfnum_med'] + 4.0, pm_sc['nf_num_1kw'] <= spec['paren_nfnum_warn'])}]")
             print(f"  - Results P/q (/1kw)    : {res_p_rate:5.1f} | Med {p_med_sc:4.1f}  (Bullseye <= {p_bull_sc:3.1f}) -> [{_tag(res_p_rate <= p_bull_sc, res_p_rate <= p_warn_sc)}]")
-            print(f"  - Non-P Metrics (/1kw)  : {sc_nonp_rate:5.1f} | Med {sc_nonp_med:4.1f}  (Flex <= {sc_nonp_bull:4.1f})    -> [{_tag(sc_nonp_rate <= sc_nonp_bull, sc_nonp_rate <= sc_nonp_safe)}]")
-            print(f"  - Sentence Mean (w)     : {sc_mean:5.1f} | Med 27.7  (Bullseye 25-29)  -> [{_tag(25.0 <= sc_mean <= 29.5, 22.0 <= sc_mean <= 34.0)}]")
-            print(f"  - Burstiness CV         : {sc_cv:5.2f} | Med 0.49  (Bullseye 0.44-55)-> [{_tag(0.44 <= sc_cv <= 0.58, sc_cv >= 0.36)}]")
-            print(f"  - Short <=18w (%)       : {sc_short:5.1f} | Med 23.1  (Bullseye 20-28%) -> [{_tag(19.5 <= sc_short <= 30.0, 15.0 <= sc_short <= 40.0)}]")
-            print(f"  - Monster >40w (%)      : {sc_gt40:5.1f} | Med 12.2  (Bullseye <= 15%) -> [{_tag(sc_gt40 <= 15.5, sc_gt40 <= 21.0)}]")
-            print(f"  - Em-dash '—' (/1kw)    : {em_rate:5.1f} | Med  0.0  (Bullseye <= 0.3) -> [{_tag(em_rate <= 0.3, em_rate <= 1.1)}]")
-            print(f"  - Prose ';' (/1kw)      : {semi_prose_rate:5.1f} | Med  2.4  (Bullseye 1.0-4.0)-> [{_tag(0.8 <= semi_prose_rate <= 4.5, semi_prose_rate <= 7.5)}]")
-            print(f"  - AI-Tell & Hyphen Hits : {sc_ai_total:5d} | Med    0  (Bullseye = 0)    -> [{_tag(sc_ai_total == 0, sc_ai_total <= 3)}]")
-            print(f"  - Main Unique Refs      : {len(main_u):5d} | Med   62  (Bullseye 52-72)  -> [{_tag(52 <= len(main_u) <= 78, len(main_u) >= spec['main_ref_min'])}]")
+            print(f"  - Inline Eff Eq (/1kw)  : {sc_eff_rate:5.1f} | CNS P90 0.6 (Target <= 2.5)   -> [{_tag(sc_eff_rate <= 2.5, sc_eff_rate <= 3.5)}]")
+            print(f"  - Res Decimals (/1kw)   : {sc_dec_rate:5.1f} | Tier1 Med 2.0 (Target <= 11)  -> [{_tag(sc_dec_rate <= 11.0, sc_dec_rate <= 14.0)}]")
+            print(f"  - Res Sent Mean (w)     : {sc_mean:5.1f} | Med 27.7  (Bullseye 25-29)    -> [{_tag(25.0 <= sc_mean <= 29.5, 22.0 <= sc_mean <= 34.0)}]")
+            print(f"  - Disc Sent Median (w)  : {sc_dmed:5.1f} | CNS Med 23.5 (Target 20-26)   -> [{_tag(sc_dmed <= 26.0, sc_dmed <= 28.0)}]")
+            print(f"  - Burstiness CV         : {sc_cv:5.2f} | Med 0.49  (Bullseye 0.44-0.55)-> [{_tag(0.44 <= sc_cv <= 0.58, sc_cv >= 0.36)}]")
+            print(f"  - Defensive Rate (/1kw) : {def_1k:5.2f} | CNS Med 2.96 (Target <= 4.5)  -> [{_tag(def_1k <= 4.5, def_1k <= 5.5)}]")
+            print(f"  - Tour Openers (%)      : {sc_tour:5.1f} | Tier1 Med 1.5 (Target <= 10%) -> [{_tag(sc_tour <= 10.0, sc_tour <= 12.0)}]")
+            print(f"  - QC Scaffolding (%)    : {sc_qc:5.1f} | Tier1 Med 0.0 (Target <= 5%)  -> [{_tag(sc_qc <= 5.0, sc_qc <= 6.0)}]")
+            print(f"  - Bio/Stat Verb Ratio   : {sc_bio_stat:5.2f} | Tier1 Med 0.77 (Target >=0.45)-> [{_tag(sc_bio_stat >= 0.45, sc_bio_stat >= 0.35)}]")
+            print(f"  - Main Refs / Disc NEW  : {len(main_u):2d}/+{disc_new:<2d}| Med 62/+12 (Disc NEW >= 10)   -> [{_tag(len(main_u) >= spec['main_ref_min'] and disc_new >= 10, len(main_u) >= spec['main_ref_min'] and disc_new >= 8)}]")
 
     print(f"\n--- SUMMARY: {total_fail} FAIL(s), {total_warn} WARN(s) ---")
     return 1 if total_fail > 0 else 0
@@ -2178,8 +2591,134 @@ def plan_and_rebalance_figures(data: dict, journal: str, do_rebalance: bool = Fa
     return 0 if ov_before == 0 else 1
 
 
+# ---------------------------------------------------------------------------
+# Figure PDF <-> Legend <-> Manuscript 1:1 Fact-Sync Verifier (sync-figures)
+# ---------------------------------------------------------------------------
+CLIPPED_PERIOD_ABBR_RE = re.compile(
+    r"\b(Epi|Malig|Fib|Myel|Endo|Tum|Str|Vasc|Lymph|Traff|Metab|Infl|Disc|Val|Resp|Unadj|Adj|Retent|Redund|Excl|Invas|Histol|Perivasc|Strat|Pheno|Inf|Lum|Arb|Perm|Jacc|Ens|Lins|Comb|Ctrl|Mac|Neu|Mono|Prolif|Diff|Expr|Clin|Surg|Chemo|Meso|Bas|Norm|Pred|Std|Avg|Tot|Rel)\."
+)
+
+
+def _match_fig_key(stem: str):
+    m_s = re.search(r"(?:supp|ed|ext|s)[_\s\-]*(?:fig)?[_\s\-]*(\d+)", stem, re.I)
+    if m_s and re.search(r"supp|ext|ed_?fig|^s\d", stem, re.I):
+        return f"Supp_Fig_{int(m_s.group(1))}"
+    m_m = re.search(r"(?:main[_\s\-]*)?fig[_\s\-]*(\d+)", stem, re.I)
+    if m_m:
+        return f"Main_Fig_{int(m_m.group(1))}"
+    return None
+
+
+def _parse_legend_blocks(leg_text: str) -> dict:
+    blocks = re.split(r"\n(?=\*\*(?:Extended Data |Supplementary )?(?:Fig\.|Figure)\s*S?\d+[\.\|\s])", leg_text.strip())
+    out = {}
+    for b in blocks:
+        b = b.strip()
+        m = re.match(r"^\*\*(Extended Data |Supplementary )?(?:Fig\.|Figure)\s*(S?)(\d+)", b, re.I)
+        if not m:
+            continue
+        is_supp = bool(m.group(1) or m.group(2))
+        key = f"{'Supp' if is_supp else 'Main'}_Fig_{int(m.group(3))}"
+        out[key] = b
+    return out
+
+
+def sync_figures_with_text(figures_dir: str, legends_path: str, manuscript_path: str = None) -> int:
+    try:
+        import fitz
+    except ImportError:
+        print("[ERROR] sync-figures requires PyMuPDF ('pip install pymupdf') to extract vector text from rendered figure PDFs.")
+        return 2
+
+    fdir = Path(figures_dir)
+    pdfs = sorted(fdir.glob("*.pdf"))
+    if not pdfs:
+        pdfs = sorted(fdir.rglob("Assembled*/*.pdf")) or sorted(fdir.rglob("*.pdf"))
+    leg_txt = Path(legends_path).read_text(encoding="utf-8")
+    leg_map = _parse_legend_blocks(leg_txt)
+    ms_txt = Path(manuscript_path).read_text(encoding="utf-8") if manuscript_path else ""
+
+    print(f"=== Figure PDF <-> Legend <-> Text 1:1 Sync Audit | {len(pdfs)} PDF(s), {len(leg_map)} Legend(s) ===")
+    warns = 0
+    for pdf in pdfs:
+        fkey = _match_fig_key(pdf.stem)
+        if not fkey:
+            continue
+        doc = fitz.open(str(pdf))
+        ptxt = "\n".join(pg.get_text("text") for pg in doc)
+        doc.close()
+        ltxt = leg_map.get(fkey, "")
+        p_warns = []
+
+        # 1. Clipped period-abbreviations inside rendered PDF
+        clip_hits = sorted(set(m + "." for m in CLIPPED_PERIOD_ABBR_RE.findall(ptxt)))
+        if clip_hits:
+            p_warns.append(f"CLIPPED PERIOD-ABBREVIATIONS IN FIGURE ({len(clip_hits)} unique): {clip_hits[:10]} — use full biological words ('Epithelial', 'Stroma', 'Vessels', 'Tumour', 'Validation') instead of chopping words with dots!")
+
+        if ltxt:
+            # 2. k-NN mismatch (e.g., figure says 6-NN vs legend says 10-NN)
+            pdf_nn = set(re.findall(r"\b(\d+)-NN\b", ptxt))
+            leg_nn = set(re.findall(r"\b(\d+)-NN\b", ltxt))
+            if pdf_nn and leg_nn and not (pdf_nn & leg_nn):
+                p_warns.append(f"k-NN MISMATCH: rendered PDF shows {sorted(pdf_nn)}-NN but Legend writes {sorted(leg_nn)}-NN!")
+
+            # 3. Million-cell count mismatch (e.g., figure says 33.6M vs legend says 33.0 million)
+            pdf_m = {float(x) for x in re.findall(r"\b(\d+\.\d+)\s*M\b", ptxt)}
+            leg_m = {float(x) for x in re.findall(r"\b(\d+\.\d+)\s*(?:million|M)\b", ltxt, re.I)}
+            for lm in leg_m:
+                if pdf_m and all(abs(pm - lm) >= 0.3 for pm in pdf_m):
+                    p_warns.append(f"MILLION-COUNT DRIFT: Legend says {lm}M but rendered PDF prints {sorted(pdf_m)}M!")
+
+            # 4. Phantom heatmap / boxplot chart-type drift per subpanel
+            if re.search(r"heatmap\s*\(left\)", ltxt, re.I):
+                # Check if subpanel sentence claiming heatmap (left) matches actual PDF text
+                m_hm = re.search(r"\*\*([a-l])\*\*,[^\n]*heatmap\s*\(left\)[^\n]*", ltxt, re.I)
+                if m_hm and not re.search(r"scRNAseq|Spearman|heatmap|correlation", ptxt, re.I):
+                    p_warns.append(f"POSSIBLE PHANTOM PANEL DESCRIPTION in **{m_hm.group(1)}**: Legend mentions 'heatmap (left)' — verify that panel was not removed during figure revision!")
+
+            # 5. Box plot disclosure citing a heatmap/matrix panel
+            m_bp = re.search(r"Box plots?\s*\(([^)]+)\)", ltxt, re.I)
+            if m_bp:
+                bp_lets = re.findall(r"\b([a-l])\b", m_bp.group(1).lower())
+                for bl in bp_lets:
+                    m_sub = re.search(rf"\*\*{bl}\*\*,([^\n]+)", ltxt)
+                    if m_sub and re.search(r"\b(?:heatmap|matrix|niche clustering|Z-score)\b", m_sub.group(1), re.I) and not re.search(r"\b(?:box ?plot|raincloud|violin)\b", m_sub.group(1), re.I):
+                        p_warns.append(f"CHART-TYPE DISCLOSURE DRIFT: closing line says 'Box plots ({m_bp.group(1)})', but panel **{bl}** is a heatmap/clustering matrix (not a box plot)!")
+
+            # 6. Regime / bar count word mismatch (e.g., legend says 'seven gating regimes' when PDF has 5)
+            w2n = {"three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
+            m_reg = re.search(r"\bacross\s+(three|four|five|six|seven|eight|nine|ten|\d+)\s+(gating\s+regimes?|regimes?)\b", ltxt, re.I)
+            if m_reg and re.search(r"gating", ptxt, re.I):
+                claimed_n = w2n.get(m_reg.group(1).lower(), int(m_reg.group(1)) if m_reg.group(1).isdigit() else 0)
+                obs_m = len(re.findall(r"\b\d+\.\d+M\b", ptxt))
+                if claimed_n and obs_m >= 3 and obs_m != claimed_n:
+                    p_warns.append(f"REGIME-COUNT DRIFT: Legend says '{m_reg.group(1)} {m_reg.group(2)}' ({claimed_n}), but rendered PDF shows {obs_m} yield bars!")
+
+            # 7. Legend backticks
+            l_bt = _find_prose_backticks(ltxt)
+            if l_bt:
+                p_warns.append(f"MARKDOWN BACKTICKS IN LEGEND ({len(l_bt)}): {l_bt[:5]}")
+
+        if p_warns:
+            print(f"\n[{fkey}] ({pdf.name})")
+            for w in p_warns:
+                print(f"  [WARN] {w}")
+                warns += 1
+        else:
+            print(f"  [OK  ] {fkey:12s} ({pdf.name})")
+
+    if ms_txt:
+        # Cross-check million-count & k-NN mentions in manuscript vs legends
+        ms_nn = set(re.findall(r"\b(\d+)-NN\b", ms_txt))
+        if ms_nn:
+            print(f"\n[MANUSCRIPT CROSS-CHECK] k-NN terms in manuscript: {sorted(ms_nn)}-NN (verify match with all rendered figures).")
+
+    print(f"\n--- SYNC SUMMARY: {warns} warning(s) across {len(pdfs)} figure PDF(s) ---")
+    return 1 if warns > 0 else 0
+
+
 def main():
-    p = argparse.ArgumentParser(description="CNS Scientific Manuscript Auditor, Storyline Scaffolder & Figure Page-Budget Rebalancer")
+    p = argparse.ArgumentParser(description="CNS Scientific Manuscript Auditor, Storyline Scaffolder, Figure Budget Rebalancer & Figure-Text Sync Verifier")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     pa = sub.add_parser("audit", help="Audit a manuscript section or full markdown manuscript")
@@ -2202,6 +2741,11 @@ def main():
     pm.add_argument("--text", default=None, help="Inline text summary of existing data and results")
     pm.add_argument("--top", type=int, default=3, help="Number of top entry-point playbooks to return")
 
+    psy = sub.add_parser("sync-figures", help="Cross-check rendered figure PDFs against Figure Legends & Manuscript for numeric/chart/abbreviation drift")
+    psy.add_argument("--figures-dir", required=True, help="Folder containing rendered assembled/standalone figure PDFs")
+    psy.add_argument("--legends", required=True, help="Path to Figure Legends markdown file")
+    psy.add_argument("--manuscript", default=None, help="Optional path to Main Text / Methods file for cross-checks")
+
     args = p.parse_args()
     if args.cmd == "scaffold":
         spec = JOURNAL_SPECS[args.journal]
@@ -2217,6 +2761,8 @@ def main():
     elif args.cmd == "match-storyline":
         txt = Path(args.file).read_text(encoding="utf-8") if args.file else (args.text or "")
         return match_oncology_storyline(txt, top_k=args.top)
+    elif args.cmd == "sync-figures":
+        return sync_figures_with_text(args.figures_dir, args.legends, args.manuscript)
     else:
         txt = Path(args.file).read_text(encoding="utf-8")
         return run_audit(args.section, args.journal, txt)

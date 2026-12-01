@@ -5,3 +5,4 @@ __pycache__/
 Thumbs.db
 *.tmp
 *.bak
+.local_corpus_dir

@@ -29,9 +29,13 @@ Introduction moves **Broad → Narrow** (posing the *Big Question*); Discussion 
 | **Block 4: Limitations in Scope** | **Penultimate P** or **Cell Press `Limitations of the study` subheading** | Candidly identify scope boundaries that leave parts of the big question open — paired constructively with existing mitigations and next steps. | Follow the **3-Part Constructive Limitations Formula** below; never self-sabotage your core claim. |
 | **Block 5: Forward-Looking Horizon** | **Closing 2–3 sentences** | Project how extending this work (prospective trials, spatial perturbation, cross-cancer profiling, engineering) will advance the field. | Grounded, restrained optimism — zero hype (`revolutionize`, `cure`). |
 
-> **Structural Flexibility (MIT/Harvard Dual Models)**:
+> **Structural Flexibility & Anti-Template Rhythm Rules (`n = 1,409` CNS / `176` *Nat Commun* Discussions, v1.5)**:
 > - **Standard Sequential Model (*Sci Transl Med* style)**: Summary (P1) → Literature comparison (P2) → Scientific implications (P3) → Engineering/translational utility (P4) → Limitations (P5) → Forward-looking closing.
 > - **Interleaved Thematic Model (*Cell* style)**: Summary + immediate mechanistic caveat (P1) → Theme 1 implications (P2) → Theme 2 implications (P3) → Theme 3 implications (P4) → `Limitations of the study` (dedicated subheading) → Closing horizon.
+> - **Sentence Rhythm & Brevity**: Keep Discussion sentences crisp (`median 20–26 words` vs CNS `23.5w` / *NC* `22.0w`; `≥ 20%` short `≤ 18w` sentences; `≤ 15%` sentences `≥ 40w`). Split multi-clause walls at `;`, `whereas`, and `while V-ing`.
+> - **Anti-Template Opener Cap (`≤ 18%`)**: Real CNS Discussions use formulaic transition openers (`Consistent with`, `In line with`, `In contrast to`, `Whereas`, `Taken together`, `Furthermore`, `Importantly`, `Notably`, `Similarly`, `Finally`) in only **`4.5%` (P90 `11.1%`)** of sentences! Lead most sentences directly with the biological idea or question.
+> - **Genuine New Literature Depth (`disc_new ≥ 10`)**: Introduce **`+10–14` brand-new references** (clinical trials, cross-cancer comparisons, alternative mechanisms) rather than merely recycling Intro/Results references and re-listing your own numbers.
+> - **Wet-Lab Boundary Honesty**: Place mechanistic hypotheses for **unperturbed** omics/spatial observations here in Discussion ONLY, clearly marked with epistemic hedging (`raises the testable hypothesis that...`, `warrants direct biochemical interrogation`).
 
 ---
 
@@ -84,7 +88,7 @@ Never leave a reviewer-triggering limitation hanging bare! Structure EVERY limit
 
 ### Block 5 — Forward-Looking Closing Stems
 - `Looking ahead, integrating [our framework/signature] into prospective adaptive clinical trials will be essential to translate these insights into improved patient outcomes.`
-- `Ultimately, decoding how [local niches / metabolic circuits] orchestrate [resistance] paves the way for rational combination therapies across solid tumours.`
+- `Ultimately, clarifying how [local niches / metabolic circuits] shape [resistance] provides a basis for rational combination therapies across solid tumours.`
 - `Collectively, this resource and mechanistic framework provide a foundation for intercepting [cancer progression] and overcoming immunotherapy resistance.`
 
 ---

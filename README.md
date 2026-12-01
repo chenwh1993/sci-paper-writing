@@ -23,8 +23,8 @@ Distilled and out-of-time cross-validated across **2020–2026**:
      - **30-Second Editor-Focused Cover Letter** (`300–500w`, 1 page)
 2. **Section Drafting & Idiomatic Polishing Mode**:
    - Enforces authentic CNS grammar, tense discipline (`4.93:1` Results past tense; `5:1` `-ing` figure captions; `9.89:1` past-passive Methods), inline parenthetical figure citations (`765.3:1` `(Fig. 1a)` vs `"Fig. 1a shows"`), the **4-Tier Certainty Verb Ladder**, **5 Precision Verb Confusion Matrices**, **18 micro-scenario sentence & anti-AI CNS replacement banks** (distilled from `1,960` + `550` flagship papers), and **Human CNS Median-Bullseye** calibration.
-3. **Automated Pre-Submission Audit & Scaffolding CLI (`scripts/audit_manuscript.py`)**:
-   - Zero-dependency Python linter auditing any single section or full Markdown manuscript (`title`, `abstract`, `highlights`, `in_brief`, `intro`, `results`, `subheadings`, `discussion`, `cover_letter`, `caption`, `methods`, `all`), printing a **Human CNS Median Scorecard** + exact inline `AI -> CNS` word/hyphen-stack/opener replacements, plus an interactive archetype scaffolder.
+3. **Automated Pre-Submission Audit, Figure-Text Sync & Scaffolding CLI (`scripts/audit_manuscript.py`)**:
+   - Zero-dependency Python linter auditing any single section or full Markdown manuscript (`title`, `abstract`, `highlights`, `in_brief`, `intro`, `results`, `subheadings`, `discussion`, `cover_letter`, `caption`, `methods`, `all`), featuring the **Biological Storytelling DNA** scorecard, **Wet-Lab Perturbation Firewall**, **Headline-Numbers-Only & Paired-Stat Law** (zero tabular recitals, `µm` spam, `CPM/TPM/UMI`, or naked effect sizes), **Canonical Single-Lineage Marker-Prefix Restraint**, **All-Sentence Opener / Defensive-Clause / Compound-Modifier** lint, **Top-8 Overloaded Sentence Locator**, **Human CNS Median Scorecard**, and `sync-figures` (PDF-to-legend/manuscript numeric, chart-type & clipped-abbreviation verifier).
 4. **Data/Results-Doc → Millimeter-Bounded Figure Packing → Full Manuscript Expansion (`sci-plot` Linkage!)**:
    - Turns raw data/results notes into an atomic evidence table, checks physical full-page millimeter budgets (*Nature* `180×220 mm`, *Cell* `174×215 mm`, *Science* `184×218 mm`) via `plan-figures --rebalance`, automatically demotes/splits/consolidates overflowing panels into paired Extended Data / Supplementary Figures (exporting a shared `final_storyboard.json` with exact `(w_mm, h_mm)` dimensions for `sci-plot`), and expands the locked storyboard into a synchronized full manuscript with zero fabricated statistics.
 
@@ -32,6 +32,9 @@ Distilled and out-of-time cross-validated across **2020–2026**:
 # Audit an entire Markdown manuscript (~6,000w default if no target journal, or exact per-journal thresholds)
 python scripts/audit_manuscript.py audit --section all --journal general --file manuscript.md
 python scripts/audit_manuscript.py audit --section all --journal nat_commun --file manuscript.md
+
+# Verify 1:1 numeric, chart-type & clipped-abbreviation sync between rendered figure PDFs, legends & manuscript
+python scripts/audit_manuscript.py sync-figures --figures-dir figs_pdf/ --legends legends.md --manuscript manuscript.md
 
 # Match your existing results/notes against 30 6-year CNS oncology entry points & Intro Part-2 Gaps
 python scripts/audit_manuscript.py match-storyline --file my_results_notes.md
@@ -41,6 +44,10 @@ python scripts/audit_manuscript.py plan-figures --journal nature --input draft_s
 
 # Generate a journal-calibrated storyline scaffold from Study Archetype
 python scripts/audit_manuscript.py scaffold --archetype mechanistic --journal nature
+
+# Optional: query a local tumor-omics HTML/JS index for peer Results/Figure blueprints & live 2.63M-sentence CNS corpus
+python scripts/query_local_corpus.py learn --file my_results_notes.md --journal nat_commun
+python scripts/query_local_corpus.py corpus --query "spatial proximity" --section R --context --top 8
 ```
 
 ---
@@ -67,11 +74,12 @@ sci-paper-writing/
 │   ├── 11-results-to-manuscript-and-figure-packing.md          # Mode D end-to-end Results->Manuscript expansion & millimeter figure-overflow rebalancing (sci-plot linkage)
 │   ├── 12-oncology-storyline-and-gap-playbooks.md              # 30-Entry-Point 6-year oncology encyclopedia (6,665 papers): Intro Part-2 Gaps, H1->H7 chains & Discussion elevation
 │   ├── 13-novelty-engineering-and-reviewer-defense.md          # Entry-Point <-> Novelty <-> Results Proof Triangle (1,960 papers): Hype Inversion Law, 6 Proof Modules & 'No-Novelty' Rescue
-│   ├── 14-anti-ai-prose-stat-restraint-and-rule-harmony.md     # Dual-Wing Corpus-First Realism & Per-Journal Calibration (1,441 papers): raw vs pure prose (~6,000w general default), front-matter acronym restraint, P/non-P/paren budgets & 17-pair conflict matrix
+│   ├── 14-anti-ai-prose-stat-restraint-and-rule-harmony.md     # Dual-Wing Corpus-First Realism & Per-Journal Calibration (1,441 papers): Headline-Numbers-Only & Paired-Stat Law, Discussion rhythm & anti-template cap (<=18%), generalized defensive/opener/buzzword caps & 22-pair conflict matrix
 │   ├── 15-journal-format-and-standards-matrix.md               # Cross-Journal Standards & Format Matrix (18 dimensions x 9 journal profiles incl. Nat Commun & ~6,000w general default) + cross-journal conversion checklists & top 8 contamination traps
-│   └── 16-full-results-corpus-and-anti-stiffness-id.md         # Full-Paper 14-Module Results Positive Expression Atlas (~95% Results coverage) & Anti-Stiffness Playbook for Introduction & Discussion (1,441 published 2025-2026 CNS papers)
+│   └── 16-full-results-corpus-and-anti-stiffness-id.md         # Biological Storytelling Engine (Zero-Assay 7-Sentence Story Spine, Wet-Lab Perturbation Firewall, Concept Glossary + schematic trigger, 5 Inquiry Beats & 85/10/5 quota), 14-Module Results Atlas & Anti-Stiffness Intro/Discussion
 └── scripts/
-    └── audit_manuscript.py                                     # Zero-dependency full-manuscript linter (Human CNS Median Scorecard, inline AI->CNS replacements, sequential/orphan refs), storyline matcher & figure/anti-sparse rebalancer
+    ├── audit_manuscript.py                                     # Zero-dependency full-manuscript linter (Storytelling DNA, Wet-Lab Firewall, Headline-Numbers-Only, Human CNS Median Scorecard, Top-8 overloaded sentences, sync-figures), storyline matcher & figure rebalancer
+    └── query_local_corpus.py                                   # Optional zero-dependency bridge to local 5,667-paper Results/Figure maps, 6,665-paper argumentation breakdowns & 2.63M-sentence CNS writing corpus
 ```
 
 ---
