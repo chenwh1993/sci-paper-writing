@@ -80,7 +80,9 @@ Overall corpus median: **`71` total references** (IQR `56–84`, P10–P90 `45�
 6. **Named Computational / Spatial Algorithms on First Mention (`4.3%`)**: Cite `Milo [Ref]`, `CellChat [Ref]`, `NicheNet [Ref]`, `SCENIC [Ref]`, `inferCNV [Ref]`, `RCTD [Ref]`, `Monocle3 [Ref]`, `Squidpy [Ref]` on first appearance in Results (not only buried in Methods!).
 7. **External / Public Validation Cohorts & Published Datasets (`3.1%`)**: Cite EVERY external cohort (`TCGA [Ref]`, `IMvigor210 [Ref]`, `OAK/POPLAR [Ref]`, `CheckMate [Ref]`, published scRNA/spatial cohorts `[Ref]`).
 
-> **Zero-Fabrication Rule for Drafting**: **NEVER invent fake authors, PMIDs, or DOIs** just to raise the reference count! When drafting before bibliographic verification, insert explicit structured citation placeholders at every genuine trigger above — e.g., `[CITE: Hallmark gene sets, Liberzon et al. Cell Syst 2015]` or `[CITE: Milo neighborhood abundance test]` — then resolve every slot against real PubMed/DOI records or the user's reference library before submission!
+> **Zero-Fabrication & Active Retrieval Tool Linkage**: **NEVER invent fake authors, PMIDs, or DOIs** just to raise the reference count!
+> - **When bibliographic retrieval tools ARE available in the session** (e.g., PubMed / CrossRef / Scopus / arXiv MCP servers, installed `nature-academic-search` / `nature-citation` skills, `search_web` for DOI/PubMed lookup, or a configured local PMID-indexed corpus via `python scripts/query_local_corpus.py corpus`), **actively invoke them** to verify and populate real primary citations (Authors, Journal, Year, PMID/DOI) for every trigger above — prioritizing primary research papers over reviews and respecting the `≤5 yr` (`~47%`) / `≤3 yr` (`~27%`) freshness targets below!
+> - **When no search tool is available** (or the user explicitly requests a fast placeholder draft): insert structured placeholders — e.g., `[CITE: Hallmark gene sets]` or `[CITE: Milo neighborhood abundance test]` — for subsequent PubMed/DOI verification before submission.
 
 ---
 

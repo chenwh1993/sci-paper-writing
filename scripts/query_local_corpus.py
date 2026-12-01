@@ -702,6 +702,8 @@ def main():
     ap.add_argument("--corpus-dir", default=None, help="Path to local tumor-omics index folder (or set SCI_WRITING_CORPUS_DIR)")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
+    p_st = sub.add_parser("status", help="Check whether a local corpus directory and its 3 indexes are configured")
+
     p_rp = sub.add_parser("results-plan", help="Search 5,667-paper Results subheading chains & Main/Supp figure pairings")
     p_rp.add_argument("--query", default="", help="Keywords (English or Chinese)")
     p_rp.add_argument("--journal", default=None, help="Filter by journal (e.g. nature, nat_commun, cancer_cell)")
@@ -743,6 +745,17 @@ def main():
             "       Pass `--corpus-dir <path>`, set env `SCI_WRITING_CORPUS_DIR`, or write the path to `.local_corpus_dir`.\n"
             "       Without a local corpus, `sci-paper-writing` works standalone using its built-in distilled references/."
         )
+        sys.exit(0)
+
+    if args.cmd == "status":
+        avail = {
+            "results-plan": (cdir / FILE_RESULTS_CATALOG).is_file(),
+            "argument": (cdir / FILE_ARGUMENT_DB).is_file(),
+            "corpus": (cdir / FILE_WRITING_CORPUS).is_file() and (cdir / DIR_WRITING_DATA / "m" / "0.js").is_file(),
+        }
+        print(f"[OK] Local corpus configured: {cdir}")
+        for k, ok in avail.items():
+            print(f"  - {k:14s}: {'READY' if ok else 'MISSING'}")
         sys.exit(0)
 
     if args.cmd == "results-plan":
