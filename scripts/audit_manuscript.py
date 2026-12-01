@@ -394,7 +394,7 @@ V15_STAT_VERB_RE = re.compile(
 )
 
 V15_INTERP_RE = re.compile(
-    r"\b(suggesting that|indicating that|implying that|demonstrating that|confirming that|consistent with (?:a |the )?(?:model|idea|hypothesis|notion|possibility)|this (?:suggested|indicated|implied|raised|prompted)|these (?:findings|results|data|observations) (?:suggest|indicate|imply|point to|support)|we hypothesi[sz]ed|we reasoned|raised the question|prompted us to|to test this hypothesis)\b",
+    r"\b(suggesting that|indicating that|implying that|demonstrating that|confirming that|consistent with (?:a |the )?(?:model|idea|hypothesis|notion|possibility|previous|prior|earlier)|in contrast to (?:a |an )?(?:previous|prior|earlier)|as previously (?:shown|reported|demonstrated|described)|given that [^.;]{5,80}(?:can|has been|have been|was|were|regulat|driv|suppres|promot|mediat)|this (?:suggested|indicated|implied|raised|prompted)|these (?:findings|results|data|observations) (?:suggest|indicate|imply|point to|support)|we hypothesi[sz]ed|we reasoned|raised the question|prompted us to|to test this hypothesis)\b",
     re.I,
 )
 
@@ -1015,7 +1015,68 @@ def audit_results(text: str, spec: dict, journal: str):
     if len(br_hits) >= 3:
         findings.append(("WARN", f"Nested brackets '[...]' inside parentheses '()' detected {len(br_hits)} times in Results (published median=0); move nested subgroup counts/metadata to tables or clean separate clauses."))
 
-    # 6. Results Paragraph-Opener Variety, Anti-Gerund Overcorrection, Cross-Section Bridges & Anti-Accession Check
+    # 5b. Cross-Section Domino Audit: Subsection-End Mini-Summaries + Upstream->Downstream H2..Hk Bridges (supports ## and ###)
+    sub_blocks_tr = [s.strip() for s in re.split(r"\n(?=#{2,3}\s+)", text.strip()) if re.match(r"^#{2,3}\s+", s.strip())]
+    if sub_blocks_tr and re.match(r"^#{2,3}\s+results\b", sub_blocks_tr[0], re.I) and len(sub_blocks_tr[0].splitlines()) <= 2:
+        sub_blocks_tr = sub_blocks_tr[1:]
+    sub_last_paras = set()
+    if len(sub_blocks_tr) >= 3:
+        abrupt_subs = []
+        unbridged_subs = []
+        no_summary_subs = []
+        cold_drop_re = re.compile(r"^(?:Differential expression|Single-(?:cell|nucleus)\s+(?:RNA\s+)?profiling|Spatial transcriptomic|Bulk RNA|Induction of|Across\s+(?:two|three|four|five|six|seven|eight|nine|ten|\d+)\s+(?:independent|external)|Comparison of|Principal component|Gene set enrichment|Kaplan|Multivariable)\b", re.I)
+        bridge_ok_re = re.compile(
+            r"\b(?:to\s+(?:test|determine|identify|examine|validate|assess|evaluate|define|investigate|explore|understand|address|elucidate|clarify|confirm|dissect|ask|directly\s+test)|"
+            r"however|although|whereas|while\s+these|because|given\s+that|since\s+|"
+            r"we\s+(?:next|then|sought|asked|therefore|reasoned|hypothesi[sz]ed)|next,\s+to|"
+            r"having\s+\w+ed|building\s+on|prompted\s+by|motivated\s+by|guided\s+by|based\s+on\s+these|"
+            r"could\s+not\s+explain|remained\s+(?:unclear|unknown)|raised\s+the\s+question)\b",
+            re.I,
+        )
+        sub_end_summary_re = re.compile(
+            r"\b(?:together|collectively|overall|in\s+summary|taken\s+together|thus|therefore|hence|"
+            r"these\s+(?:findings|results|data|observations|analyses|patterns)|"
+            r"this\s+(?:finding|result|observation|pattern|axis|model|architecture|dichotomy)\s+(?:suggests|indicates|demonstrates|confirms|establishes|defines|highlights|reveals|supports|nominates|identifies|links|points)|"
+            r"suggesting\s+that|indicating\s+that|demonstrating\s+that|confirming\s+that|establishing\s+that|"
+            r"consistent\s+with\s+(?:a\s+|the\s+)?(?:model|localized|paracrine|causal)|nominating\s+|pointing\s+to)\b",
+            re.I,
+        )
+        for si, sb in enumerate(sub_blocks_tr):
+            sb_lines = sb.splitlines()
+            s_hdr = sb_lines[0].lstrip("# ").strip()
+            sb_body = "\n".join(sb_lines[1:]).strip()
+            sb_paras = [p.strip() for p in re.split(r"\n\s*\n", sb_body) if p.strip() and not re.match(r"^#{1,6}\s+", p.strip())]
+            if not sb_paras:
+                continue
+            sub_last_paras.add(sb_paras[-1])
+            last_clean = re.sub(r"\$\^\{[^}]+\}\$|\$_\{[^}]+\}\$|\*\*|\*|`", "", sb_paras[-1])
+            last_sents = split_sents(last_clean)
+            last_s = last_sents[-1] if last_sents else last_clean
+            if not sub_end_summary_re.search(last_s):
+                no_summary_subs.append(f"'{s_hdr[:42]}'")
+            if si >= 1:
+                first_clean = re.sub(r"\$\^\{[^}]+\}\$|\$_\{[^}]+\}\$|\*\*|\*|`", "", sb_paras[0])
+                first_sents = split_sents(first_clean)
+                first_s = first_sents[0] if first_sents else first_clean
+                if cold_drop_re.match(first_s) and not bridge_ok_re.search(first_s):
+                    abrupt_subs.append(f"'{s_hdr[:42]}'")
+                if not bridge_ok_re.search(first_s):
+                    unbridged_subs.append(f"'{s_hdr[:42]}'")
+        n_subs_tot = len(sub_blocks_tr)
+        n_with_sum = n_subs_tot - len(no_summary_subs)
+        sum_pct = round(100.0 * n_with_sum / n_subs_tot, 1)
+        n_h2 = max(1, n_subs_tot - 1)
+        n_bridged = n_h2 - len(unbridged_subs)
+        br_pct = round(100.0 * n_bridged / n_h2, 1)
+        findings.append(("INFO", f"Results Domino Cohesion ({n_subs_tot} subsections): closing mini-summaries={n_with_sum}/{n_subs_tot} ({sum_pct}%; target >=50-85%) | H2..Hk upstream->downstream bridges={n_bridged}/{n_h2} ({br_pct}%; target >=60%)."))
+        if sum_pct < 45.0:
+            findings.append(("WARN", f"Missing subsection mini-summaries in Results ({n_with_sum}/{n_subs_tot} = {sum_pct}% < 45% vs Cancer Cell 60% / Nat Cancer 50% / Immunity 65%). Close most Results subsections with a crisp 1-sentence biological takeaway (varying 'Together/Collectively/Overall/These findings indicate/This pattern nominates...') that sets up the next section (references/03 & 16 M14)! Missing: {', '.join(no_summary_subs[:4])}"))
+        if len(abrupt_subs) >= 2:
+            findings.append(("WARN", f"{len(abrupt_subs)} Results subsection(s) open with an abrupt cold method/cohort drop without a 1-clause biological bridge ({', '.join(abrupt_subs[:4])}). Bridge across sections using Module M14 frames ('To determine whether...', 'Having established...', 'Given that...', 'Because...') in references/16."))
+        elif br_pct < 50.0:
+            findings.append(("WARN", f"Stiff upstream->downstream transitions across Results subsections (only {n_bridged}/{n_h2} = {br_pct}% of H2..Hk subsections open with an explicit bridge to the prior finding/gap). Open H2..Hk by catching the previous section's baton in 1 clause (references/03 & 16 M14); unbridged: {', '.join(unbridged_subs[:4])}"))
+
+    # 6. Results Paragraph-Opener Variety, Anti-Gerund Overcorrection & Anti-Accession Check
     #    (calibrated on 32,976 CNS paras + 162 lossless HTML-CNS papers: We next=12.1%, To [verb]=18.9%, gerund=0.0% [IQR 0-4.6%], opening-sent 'We'=60.8% [IQR 50-71%])
     if clean_wc >= 800:
         r_paras = [p.strip() for p in re.split(r"\n{2,}", clean_res) if count_words(p) >= 25]
@@ -1047,32 +1108,16 @@ def audit_results(text: str, spec: dict, journal: str):
                 findings.append(("WARN", f"Gerund/participle paragraph-opener overcorrection in Results ({n_ger}/{len(r_paras)} = {ger_pct}% > 15% vs 162 lossless HTML-CNS median 0.0%, IQR 0-4.6%, e.g. 'Scoring...', 'Integrating...', 'Comparing...'). Avoid dodging 'We next' by stacking impersonal '-ing' subjects; restore natural active 'We [verb]...' or biological-entity subjects (references/08 Scenario 22 & 16 §2.4)."))
             if len(r_paras) >= 12 and we_open_pct < 35.0:
                 findings.append(("WARN", f"Low active investigator voice in Results paragraph openings ({we_open_pct}% of opening sentences contain 'We' < 35% vs HTML-CNS median 60.8%, IQR 50-71%). Interleave natural 'We [verb]...', 'To [verb], we...', and 2-3 'We next/then...' transitions so scientific questions visibly drive experimental progression (references/16 §2.4)."))
-        # Cross-Section Abrupt Method-Drop Detector (checks ## H2..Hk opening motivation bridges)
-        sub_blocks_tr = [s.strip() for s in re.split(r"\n(?=##\s+)", text.strip()) if s.strip().startswith("## ")]
-        if len(sub_blocks_tr) >= 3:
-            abrupt_subs = []
-            cold_drop_re = re.compile(r"^(?:Differential expression|Single-(?:cell|nucleus)\s+(?:RNA\s+)?profiling|Spatial transcriptomic|Bulk RNA|Induction of|Across\s+(?:two|three|four|five|six|seven|eight|nine|ten|\d+)\s+(?:independent|external)|Comparison of|Principal component|Gene set enrichment|Kaplan|Multivariable)\b", re.I)
-            bridge_ok_re = re.compile(r"\b(?:to\s+(?:test|determine|identify|examine|validate|assess|evaluate|define|investigate|ask)|however|although|because|given\s+that|since|we\s+(?:next|then|sought|asked)|having\s+\w+ed|prompted|motivated)\b", re.I)
-            for sb in sub_blocks_tr[1:]:
-                s_lines = [ln.strip() for ln in sb.splitlines() if ln.strip()]
-                if len(s_lines) < 2:
-                    continue
-                s_hdr = s_lines[0].lstrip("# ").strip()
-                first_body = re.sub(r"\$\^\{[^}]+\}\$|\$_\{[^}]+\}\$|\*\*|\*|`", "", s_lines[1])
-                first_sent_b = split_sents(first_body)[0] if split_sents(first_body) else first_body
-                if cold_drop_re.match(first_sent_b) and not bridge_ok_re.search(first_sent_b):
-                    abrupt_subs.append(f"'{s_hdr[:45]}'")
-            if len(abrupt_subs) >= 2:
-                findings.append(("WARN", f"{len(abrupt_subs)} Results subsection(s) open with an abrupt cold method/cohort drop without a 1-clause biological bridge ({', '.join(abrupt_subs[:4])}). Bridge across sections using positive Module M14 frames ('To identify...', 'We next asked whether...', 'Because...', 'Having localized...') in references/16."))
         raw_acc = re.findall(r"\b(?:GSE\d{4,7}|NCT\d{6,9}|EGAS\d{6,})\b", clean_res)
         if len(raw_acc) >= 8:
             findings.append(("WARN", f"Accession-code catalog fatigue in Results prose ({len(raw_acc)} raw GSE/NCT IDs vs CNS median=0, P90=2). Describe cohorts by clinical trial/setting in prose (references/08 Scenario 23 & 16 Module M11) and move raw GSE/NCT lists into Figures, Legends & Methods."))
-        # Anti-stiffness Results checks: excessive paragraph-end 'Thus/Therefore' slogans & artificial <=7w telegraph fragments
+        # Anti-stiffness Results checks: excessive INTERNAL-paragraph 'Thus/Therefore' slogans (never punish valid varied subsection-end mini-summaries!) & artificial <=7w telegraph fragments
         if len(r_paras) >= 8:
-            n_thus_end = sum(1 for p in r_paras if re.search(r"(?:^|\.\s+)(?:Thus|Therefore|Together|Taken together|Collectively)\b[^\.]+\.$|\btherefore\b[^\.]+\.$", p.strip(), re.I))
-            thus_pct = round(100.0 * n_thus_end / len(r_paras), 1)
-            if n_thus_end >= 5 and thus_pct > 22.0:
-                findings.append(("WARN", f"Frequent paragraph-end 'Thus/Therefore' slogan tails in Results ({n_thus_end}/{len(r_paras)} paras = {thus_pct}% vs Nat Commun med 2.9% / Nature 8.7%). End most paragraphs directly on empirical evidence or a natural bridge (references/16 Module M14)."))
+            internal_paras = [p for p in r_paras if p.strip() not in sub_last_paras] or r_paras
+            n_thus_end = sum(1 for p in internal_paras if re.search(r"(?:^|\.\s+)(?:Thus|Therefore)\b[^\.]+\.$|\btherefore\b[^\.]+\.$", p.strip(), re.I))
+            thus_pct = round(100.0 * n_thus_end / max(1, len(internal_paras)), 1)
+            if n_thus_end >= 4 and thus_pct > 22.0:
+                findings.append(("WARN", f"Repetitive 'Thus/Therefore' tails on internal Results paragraphs ({n_thus_end}/{len(internal_paras)} internal paras = {thus_pct}% > 22%). Save crisp 1-sentence mini-summaries for subsection endings (varying 'Together/Collectively/Overall/These observations...') rather than stamping 'Thus,' on every internal paragraph!"))
         r_all_sents = split_sents(clean_res)
         tiny_frag = [s for s in r_all_sents if count_words(s) <= 7]
         if len(r_all_sents) >= 40 and len(tiny_frag) >= 6:
@@ -1118,7 +1163,7 @@ def audit_results(text: str, spec: dict, journal: str):
             if bio_stat_ratio < 0.35 or stat_1k > 11.0:
                 findings.append(("WARN", f"Data-report verb imbalance in Results (bio/stat verb ratio={bio_stat_ratio} < 0.35; stat verbs={stat_1k}/1kw vs Tier-1 CNS med 5.4/1kw, ratio 0.77). Replace analytical operations ('correlated/mapped/scored/evaluated/fitted') with active biological phenomena where evidenced!"))
             if interp_1k < 0.45:
-                findings.append(("WARN", f"Sparse biological reasoning / sense-making in Results ({interp_1k}/1kw < 0.45 vs Tier-1 CNS med 1.28/1kw, NC med 0.60/1kw). Pause every 1-2 paragraphs to explain what the finding means biologically or what hypothesis it triggers next!"))
+                findings.append(("WARN", f"Sparse Results micro-discussion / biological sense-making ({interp_1k}/1kw < 0.45 vs Tier-1 CNS med 1.28/1kw, NC med 0.60/1kw). Do not write a sterile plot catalog—weave 0.5-1 sentence micro-discussions every 1-2 paragraphs (cite prior work to raise the next question or anchor concordance/contrast, and state what the finding means biologically; references/03 & 16)!"))
             if meth_j_1k > 4.0:
                 findings.append(("WARN", f"Methods/engineering pipeline jargon leaking into Results ({meth_j_1k}/1kw > 4.0 vs CNS P90=0.69/1kw). Move architecture, grid-search, model-fitting and tissue-mask details to Methods."))
 

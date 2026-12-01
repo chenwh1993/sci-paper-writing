@@ -75,7 +75,7 @@
 
 ---
 
-## Part 5 — Master Cross-Skill Conflict-Resolution Matrix (24 Pairs)
+## Part 5 — Master Cross-Skill Conflict-Resolution Matrix (25 Pairs)
 
 | # | Potential Tension | **Exact Resolution** |
 | :-: | :--- | :--- |
@@ -83,7 +83,7 @@
 | 2 | Statistical rigor vs Headline-Numbers-Only (`06` / `14`) | 100% exact `P/q/n/CI` on Figures & Source Data (Captions describe *what is shown* + tests/anatomy, NEVER narrate results or `HR/AUC/ρ`); in Results `≤2.5` effect eqs/1kw, ALWAYS paired with `P` or `95% CI`. |
 | 3 | `P4` specificity control vs defensive ceiling (`13` / `14`) | `P4` is evidence, not debate prose: `≤1` plain sentence/module; move leakage/sweep/batch shields (`≤4.5/1kw`) to Methods. |
 | 4 | `55–68` Main refs vs concise `25–29w` sentences (`09` / `14`) | Anchor `1–2` refs per short 1-claim sentence across `3–4` crisp `120–165w` paragraphs per module. |
-| 5 | Subheading synthesis close vs anti-template (`03` / `14`) | Close `45–55%` of subheadings with varied synthesis stems; end the rest on concrete findings/pivots. |
+| 5 | Subsection mini-summaries & domino bridges vs anti-template (`03` / `14` / `16`) | Keep repetitive `Thus/Therefore` off *internal* paragraphs (`≤22%`), but **MANDATE varied 1-sentence closing mini-summaries (`Together/Collectively/Overall/These findings indicate/This pattern nominates...`) on `≥50–85%` of Results subsections (`H1..Hk`) AND explicit 1-clause upstream→downstream opening bridges on `≥60%` of `H2..Hk`**! |
 | 6 | Tight Discussion (`20–26w`, `≤18%` templates) vs 4-layer depth (`04` / `09`) | Target `880–1,150w` (*Nature* `700–850w`), lead thematically, add **`+10–14` NEW refs**, keep Limitations concise. |
 | 7 | `1-Panel = 1-Letter` vs Track-B merges (`10` / `sci-plot`) | Track-B helpers unify homogeneous data into ONE chart (= 1 letter); never bundle distinct chart types under 1 letter. |
 | 8 | Main Fig page caps (`5–7`) vs `35–55%` Hero visuals (`10` / `sci-plot`) | Protect 1–2 flagship real-image Heroes at Tier-1; demote QC/replicates/splits to paired ED/Supp. |
@@ -103,3 +103,4 @@
 | 22 | Speed vs Two-Pass Read-Aloud Humanization (`SKILL.md`) | Always run Pass 1 (story + evidence) + Pass 2 (humanize + `audit` + `sync-figures`). |
 | 23 | Full Methods reproducibility vs *Nature* conciseness (`07` Part 0) | Keep ethics/versions/non-defaults explicit; compress standard kits/pipelines (`manufacturer's instructions`, `with default parameters`); offload routine `cat. no.` (`≤1.5/1k`), sample IDs & cohort lists to Supp Tables/repo (`2.5–4.2k w`, med `20w`/sent). |
 | 24 | Cross-section precision vs 6-Layer Abstraction Pyramid (`01–07`, `16`) | **Abstract/Intro**: conceptual class (`a pathology foundation model`), zero brand names/`µm`/6-digit counts; **Results**: zero `3T MRI`, `across 20 mice`, `daily oral`, R-package roll-calls, DL/curve-fit jargon, `X of Y` spam, or engineering badges; **Discussion**: zero `µm` ranges, `≥3`-cohort recaps, or assay-glitch Limitations; **Captions**: zero `decontX/VALIS`, `Panel 2`, `ptXX`, 6-digit counts, or `Unbiased NxN`; **Methods**: exact non-default blueprint. |
+| 25 | Results micro-discussion vs "no deep Discussion in Results" (`03` / `09` / `16`) | **Mandatory `0.5–1` sentence micro-discussions inside Results** (`29.1%` of all refs, `≥0.6–1.3/1kw` reasoning): use cited premises to raise the next question, cite prior studies for concordance/on-the-spot contrast, and pause every `1–2` paras for 1-sentence biological meaning; save multi-sentence reviews & broad clinical horizons for Discussion. |
