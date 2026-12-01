@@ -48,9 +48,15 @@ Empirically calibrated from 2,091 main figures and 892 Extended Data figures acr
 4. **BioRender / Adapted Artwork Credit**:
    - When a schematic panel was created with BioRender, append `Created with BioRender.com.` (or `Schematic in a created with BioRender.com.`) — empirically observed across *Nature*, *Cell*, and *Science*.
    - When adapted from a published figure: `Adapted with permission from ref. X.`
-5. **Scale-Bar Truthfulness & Working-Model Numerical Cross-Check (Mandatory Pre-Submission Gate!)**:
+5. **Scale-Bar Truthfulness, Working-Model Sync & Caption Visual-Biology Cleanliness Law (`0.00%` in 1,421 CNS Captions!)**:
    - **Zero Phantom Scale Bars**: NEVER write `(scale bar, 2 cm)` or `(scale bar, 5 mm)` in a Figure Legend unless a calibrated physical scale bar is **genuinely drawn and visibly verified** on the rendered image! For clinical/preclinical MRI, CT, or microscopy panels lacking an embedded bar: either draw a verified vector scale bar from exact DICOM/OME-TIFF pixel spacing, or truthfully state the exact physical field of view (`FOV, 18 × 18 cm`) instead of claiming a non-existent scale bar.
    - **100% Schematic ↔ Data-Panel Consistency**: Cross-check EVERY numerical distance (`µm`), score (`AUC`, `C-index`, `HR`), `P` value, sample size `n`, and gene/cell-type label printed inside schematics (`Fig. 1a`, experimental timelines, `Working Model`) against the corresponding data panels so zero numerical drift occurs.
+   - **Zero Pipeline-Log / Internal-Panel / Exact-6-Digit Clutter in Captions (`0.00%` across 1,421 published CNS Captions!)**: A Figure Caption is a **clean visual-biological reading guide**, NEVER a Methods pipeline log! Strictly avoid:
+     - **Preprocessing/pipeline tool adjectives** (`248,512 decontX-corrected nuclei`, `Harmony-integrated`, `VALIS-registered`, `InstanSeg` — `0.00%` in 1,421 captions!) → write **`UMAP of single-nucleus transcriptomes from n = 28 patients`** and leave preprocessing tools in Methods!
+     - **Internal staining-round numbers** (`Panel 2 multiplex fluorescence microscopy` — `0.00%`!) → write **`Representative multiplex immunohistochemistry images`**!
+     - **Unrounded 6–8 digit raw cell/bin counts** (`248,512 nuclei`, `15,402,118 cells` — `0.00%`!) → report biological `n` (patients/tumours/slides) or rounded scale (`~250,000 nuclei`)!
+     - **Algorithmic boilerplate & raw intermediate counts** (`Jaccard consensus heatmap of 150 NMF`, `Unbiased 12 × 12 heterotypic proximity matrix at 50 µm` — `0.00%`!) → write clean visual biology: **`Heatmap of pairwise gene-set similarity defining ten consensus malignant programmes`** / **`Heatmap of spatial proximity between major cell lineages (n = 36 tumours)`**!
+     - **Raw patient/specimen IDs & defensive engineering badges** (`(pt01, top)`, `(pt08-pre)`, `zero-conflict`, `locked`, `unseen`, `pure ModelX`, `single-backbone` — **`0.00%`** in 1,421 CNS captions!) → write **`a responder (top) and a non-responder (bottom)`**, **`multiplex imaging`**, **`independent validation`**, and keep sample IDs in Source Data / Supplementary Table 1!
 
 ---
 

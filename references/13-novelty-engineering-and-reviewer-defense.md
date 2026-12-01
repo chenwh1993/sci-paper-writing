@@ -36,9 +36,7 @@ Reviewers do not accept novelty claims from the Introduction or Discussion alone
 
 > **Core Insight**: Notice that **`P4` (Alternative-Hypothesis Disproof & Specificity Control)** is the **#1 largest discriminator (`+17.0%`)** between Tier-1 CNS and Tier-3 oncology papers! Ordinary manuscripts prove only that *A correlates with B*. CNS manuscripts explicitly ask: **"Could A → B simply be explained by already-known factor C?"** — and include a dedicated Results subpanel **ruling out C**.
 >
-> **CRITICAL ANTI-DEFENSIVE & WET-LAB BOUNDARY GUARDRAIL (`v1.5`)**:
-> 1. **`P4` is an experimental/analytical EVIDENCE standard — NEVER a license for lawyerly "debate-club" prose!** Do NOT turn Results into a defensive audit log stuffed with `rather than`, `excluding`, `held-out`, `strictly`, `without retraining`, `without parameter re-estimation`, `zero-conflict`, or `purity-adjusted` (keep total defensive-clause density `≤ 4.5/1k` vs CNS median `2.96/1k`; state biological specificity cleanly in `≤ 1` sentence per module and place all parameter sweeps/leakage controls in **Methods + Supplementary Figures**).
-> 2. **Wet-Lab Perturbation Firewall**: Never borrow causal authority from `P1/P2` (e.g., an *in vivo* receptor blockade) to assert an **unperturbed** biochemical mechanism (e.g., claiming a secreted enzyme *"cleaves matrix substrates to release bioavailable ligand"* without a biochemical cleavage assay or enzyme KO/inhibitor). Anchor Title/Abstract/Results causal claims strictly to the experimentally perturbed axis; report unperturbed omics findings as spatial co-enrichment in Results and hedge mechanistic hypotheses in Discussion ONLY.
+> **Guardrails**: (1) `P4` is an **evidence** requirement, not debate prose (`≤ 1` plain specificity sentence/module; defensive shields `≤ 4.5/1k` live in Methods — see [`14`](./14-anti-ai-prose-stat-restraint-and-rule-harmony.md)). (2) **Wet-Lab Perturbation Firewall** ([`16` §0.1](./16-full-results-corpus-and-anti-stiffness-id.md)): never borrow `P1/P2` causal authority for an **unperturbed** biochemical axis; keep unperturbed omics descriptive in Results and hedged in Discussion.
 
 ---
 

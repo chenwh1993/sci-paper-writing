@@ -725,6 +725,19 @@ def audit_abstract(text: str, spec: dict, journal: str):
     ab_bt = _find_prose_backticks(text)
     if ab_bt:
         findings.append(("WARN", f"Markdown code backticks leaked into Abstract ({ab_bt[:5]}); use plain publication typography."))
+    # 6-Layer Information-Abstraction Pyramid: Abstract stays conceptual (0.27% of 1,464 CNS Abstracts have um specs; avoid AI/pipeline tool brand names unless Nat Methods!)
+    if journal != "nat_methods":
+        ab_brands = sorted(set(re.findall(r"\b(?:UNI2?(?:-h)?|Prov-GigaPath|H-optimus-0|phikon-v2|Virchow2?|CTransPath|CONCH|MUSK|decontX|SoupX|CellBender|VALIS|InstanSeg|Cellpose|RCTD|UCell|Seurat|Scanpy)\b", ab_clean)))
+        if ab_brands:
+            findings.append(("WARN", f"Specific pretrained model / pipeline brand name(s) in Abstract ({ab_brands}). In non-Methods papers, use the conceptual class ('a pathology foundation model', 'single-cell and spatial profiling') in Abstract and introduce specific model names in Results/Methods!"))
+    ab_um = re.findall(r"\b\d+(?:\.\d+)?(?:\s*[–\-]\s*\d+(?:\.\d+)?)?\s*[-–]?\s*(?:µm|μm|um)\b", ab_clean)
+    if ab_um:
+        findings.append(("WARN", f"Exact micrometer resolution spec(s) in Abstract ({ab_um}; only 0.27% of 1,464 CNS Abstracts contain um specs). Keep Abstract conceptual and move resolution specs to Results/Methods."))
+    ab_ex6 = re.findall(r"\b\d{1,3},\d{3}(?:,\d{3})?\s+(?:[a-z\-]+\s+){0,2}(?:cells|nuclei|bins|spots|tiles)\b", ab_clean, re.I)
+    if ab_ex6:
+        findings.append(("WARN", f"Unrounded exact multi-thousand cell/nuclei count in Abstract ({ab_ex6}; only 0.96% of 1,464 CNS Abstracts). Use clean rounded scale ('over 370,000 nuclei') or conceptual phrasing!"))
+    if re.search(r"[A-Za-z0-9\)]\s*\?(?:\s|$)", re.sub(r"https?://\S+", "", ab_clean)):
+        findings.append(("WARN", "Direct rhetorical question ('?') in Abstract (only 0.1% of 1,464 CNS Abstracts!). Frame the gap declaratively ('However, whether X drives Y remains unknown.')."))
     scan_chinglish(text, findings)
     return findings
 
@@ -775,9 +788,9 @@ def audit_intro(text: str, spec: dict, journal: str):
     if paras and len(paras) >= 3:
         p4_clean = re.sub(r"\$\^\{[^}]+\}\$|\*\*|\*|`", "", paras[-1])
         p4_wc = count_words(p4_clean)
-        p4_exact_specs = re.findall(r"(?:\b\d+(?:[–\-]\d+)?\s*[-–]?\s*(?:µm|μm|um|mm|cm|%|-?fold|-?plex)\b|\bAUC\s*=|\bHR\s*=|\bover\s+\d+\s+external\b)", p4_clean, re.I)
+        p4_exact_specs = re.findall(r"(?:\b\d+(?:[–\-]\d+)?\s*[-–]?\s*(?:µm|μm|um|mm|cm|%|-?fold|-?plex)\b|\bAUC\s*=|\bHR\s*=|\bover\s+\d+\s+external\b|\bsingle[- ]backbone\b|\bvirtual\s+microenvironments?\b|\b(?:UNI2?(?:-h)?|Prov-GigaPath|H-optimus-0|phikon-v2|decontX|VALIS|InstanSeg)\b)", p4_clean, re.I)
         if len(p4_exact_specs) >= 2:
-            findings.append(("WARN", f"Introduction final paragraph over-spoils granular Results/technical specs ({p4_exact_specs[:5]}); keep the closing preview conceptual and save exact micrometer/plex/metric readouts for Results (references/16 Part 2.1)."))
+            findings.append(("WARN", f"Introduction final paragraph over-spoils granular technical/implementation specs ({p4_exact_specs[:5]}; only 2.5% of 1,464 CNS Intros contain um specs). Keep the closing preview conceptual ('a pathology foundation model predicts spatial niches from routine H&E') so Intro tells a story instead of summarizing data!"))
         if p4_wc > 120:
             findings.append(("WARN", f"Introduction final paragraph is an overly dense 'mini-abstract clone' ({p4_wc}w > 120w); tighten to a crisp 70-105w conceptual approach-and-takeaway preview."))
     in_sents = split_sents(in_clean)
@@ -787,6 +800,9 @@ def audit_intro(text: str, spec: dict, journal: str):
     in_bt = _find_prose_backticks(text)
     if in_bt:
         findings.append(("WARN", f"Markdown code backticks leaked into Introduction ({in_bt[:5]}); remove backticks."))
+    in_q = re.findall(r"[^.!?\n]{10,320}\?(?:\s|$)", re.sub(r"https?://\S+", "", in_clean))
+    if in_q:
+        findings.append(("WARN", f"Direct rhetorical question(s) ('?') in Introduction ({len(in_q)} hit(s); only 1.1% of 1,464 CNS Introductions!). Convert into declarative indirect inquiry ('Whether X drives Y remains unclear.')."))
     scan_chinglish(text, findings)
     return findings
 
@@ -1132,9 +1148,47 @@ def audit_results(text: str, spec: dict, journal: str):
         if unpert_hits:
             findings.append(("FAIL", f"Wet-Lab Perturbation Firewall violation in non-perturbation Results paragraph(s): unperturbed biochemical/causal mechanism claim(s) {sorted(set(unpert_hits))[:4]} without wet-lab perturbation/cleavage assay! In Results, restrict unperturbed omics/spatial findings strictly to co-expression / spatial co-localization, and place mechanistic cleavage hypotheses in Discussion as explicitly hedged hypotheses."))
 
+        # 6-Layer Information-Abstraction Pyramid in Results: Zero hardware specs (3T MRI = 0.00%), mouse headcounts (0.34%), dosing recipes (0.89%) & multi-model AI zoos!
+        res_hw = re.findall(r"\b(?:\d+(?:\.\d+)?\s*-?\s*T\s+(?:pelvic\s+|brain\s+|abdominal\s+)?(?:MRI|scanner|magnetic)|NovaSeq\s*\d*|Vectra\s+Polaris|PhenoImager|224\s*[×x]\s*224(?:-pixel)?)\b", clean_res)
+        if res_hw:
+            findings.append(("WARN", f"Hardware/scanner specification(s) leaked into Results ({res_hw[:5]}; 0.00% of 1,464 CNS Results mention MRI field strength like '3T MRI'). Write 'serial MRI' / 'whole-slide imaging' in Results and keep hardware specs in Methods!"))
+        res_mice_dose = re.findall(r"\b(?:(?:across|in|using)\s+\d+\s+mice|daily\s+oral|oral\s+gavage\s+daily|intraperitoneally\s+every\s+\d+|intravenously\s+on\s+Days?)\b", clean_res, re.I)
+        if res_mice_dose:
+            findings.append(("WARN", f"Animal headcount or dosing-route recipe in Results prose ({res_mice_dose[:5]}; only 0.34-0.89% of 1,464 CNS Results). Describe the biological intervention concisely and put n per arm, dose & administration route in Figures/Methods!"))
+        res_zoo = re.findall(r"(?:\b(?:four|five|six|\d+)\s+(?:independent\s+)?(?:pathology\s+)?foundation\s+models?\s*\([^)]{15,}\)|\bRGB/HSV\s+colou?r\s+control\b|\bfive[- ]model\s+ensemble\b)", clean_res, re.I)
+        if res_zoo:
+            findings.append(("WARN", f"Multi-model AI benchmark zoo / colour-control roll-call in Main Results ({[x[:65] for x in res_zoo[:3]]}). Compress to half a sentence ('consistent across independent pathology foundation models (Supplementary Fig. X)') and keep full model lists/colour controls in Methods & Supplement!"))
+
+        # The 7 Hidden "Data-Analysis Report" Tells in Results (0.00-0.41% across 1,464 published CNS papers!)
+        res_pkgs = sorted(set(re.findall(r"\b(decontX|SoupX|CellBender|CopyKAT|inferCNV|UCell|AUCell|ESTIMATE|RCTD|Cell2location|VALIS|InstanSeg|Cellpose|StarDist|edgeR|DESeq2|limma|Harmony|scVI|Space\s+Ranger|Cell\s+Ranger)\b", clean_res)))
+        if len(res_pkgs) >= 3:
+            findings.append(("WARN", f"Bioinformatics preprocessing/R-package roll-call in Main Results ({len(res_pkgs)} packages: {res_pkgs[:8]}; only 0.20% of 1,464 CNS Results!). Describe the biological analysis in Results and keep preprocessing package lists in Methods!"))
+        res_panel_id = sorted(set(re.findall(r"\bPanel\s+[1-4]\b", clean_res)))
+        if res_panel_id:
+            findings.append(("WARN", f"Internal staining-round label(s) leaked into Results ({res_panel_id}; 0.07% of 1,464 CNS Results). Write 'multiplex fluorescence microscopy' / 'multiplex imaging' instead of internal 'Panel 2' lab numbers!"))
+        res_stat_fit = re.findall(r"\b(three-parameter logistic|3PL|log-ANCOVA|linear mixed(?:-effects)? model|per-mouse linear growth slopes?|Euclidean distances?|Delaunay\s+(?:coupling|triangulation|contact)|macrodissection alignment|hospital-deconfounded|batch-adjusted comparisons?|five-fold cross-validat\w*|without batch confounding)\b", clean_res, re.I)
+        if len(res_stat_fit) >= 3:
+            findings.append(("WARN", f"Statistical-fitting / algorithmic mechanics cluttering Results ({len(res_stat_fit)} hits: {sorted(set(x.lower() for x in res_stat_fit))[:6]}; only 0.20% of 1,464 CNS Results!). Report biological findings in Results and move curve-fitting/statistical model specs to Methods & Captions!"))
+        res_xofy = re.findall(r"\b\d+\s+of\s+\d+\s+(?:patients|biopsies|tumou?rs|pairs|mice|samples|lines|cohorts)\b", clean_res, re.I)
+        if len(res_xofy) >= 4:
+            findings.append(("WARN", f"Repetitive 'X of Y' tally vote-counting in Results ({len(res_xofy)} hits: {res_xofy[:5]}; only 0.34% of 1,464 CNS Results!). Use natural biological phrasing ('across nearly all tumours') and let Figures show exact pair counts!"))
+        res_roi = re.findall(r"\b\d{2,4}\s*[×x]\s*\d{2,4}\s*(?:µm|μm|um|px|pixel)\b", clean_res, re.I)
+        res_ngenes = re.findall(r"\b(?:across|spanning)\s+\d{1,2},\d{3}\s+(?:expressed\s+)?genes\b", clean_res, re.I)
+        if res_roi or res_ngenes:
+            findings.append(("WARN", f"Raw console/ROI dimensions leaked into Results ({(res_roi + res_ngenes)[:4]}; 0.27% in CNS Results). Write 'in a representative tumour region' / 'unbiased differential expression' and keep exact ROI/gene-universe counts in Methods!"))
+        res_dl = re.findall(r"\b(patch-token|U-Net decoder|skip stems?|isotropic-texture|tissue mask|scanner seams?|without sharing weights|diagonal specificity|FOV AUCs?|multi-resolution scaling|spatial-shift negative control)\b", clean_res, re.I)
+        if len(res_dl) >= 2:
+            findings.append(("WARN", f"Deep-learning architecture / tissue-mask engineering details in Main Results ({len(res_dl)} hits: {sorted(set(x.lower() for x in res_dl))[:6]}; 0.00% of 1,464 CNS Results!). Frame computational pathology around clinical-biological utility and move decoder/mask/ablation details to Methods & Supplement!"))
+        res_badges = re.findall(r"\b(zero-conflict|zero-retraining|zero-stroma|zero-leakage|single-backbone|strict\s+(?:epithelial|endothelial|stromal|zero-conflict)|native\s+\d+[- ]?(?:µm|μm|um)|pure\s+[A-Z][A-Z0-9\-]{2,}|locked\s+(?:temporal|five-fold|28|parameter|r\s*=)|unseen\s+(?:temporal\s+)?validation|explicitly named|antibody-stable)\b", clean_res, re.I)
+        if len(res_badges) >= 3:
+            findings.append(("WARN", f"Engineering/defensive qualifier badges attached to biological nouns ({len(res_badges)} hits: {sorted(set(x.lower() for x in res_badges))[:7]}; only 0.41% of 1,464 CNS Results!). Strip badges ('zero-conflict mIHC' -> 'multiplex imaging', 'strict endothelial vessels' -> 'tumour vessels', 'native 8-um' -> 'high-resolution spatial', 'pure/single-backbone' -> 'the foundation model') so Results reads like biology, not a data report!"))
+
     res_bt = _find_prose_backticks(text)
     if res_bt:
         findings.append(("WARN", f"Markdown code backticks leaked into Results prose ({len(res_bt)} hits: {res_bt[:5]}); use plain upright or italic publication typography."))
+    res_q = re.findall(r"[^.!?\n]{10,320}\?(?:\s|$)", re.sub(r"https?://\S+", "", text))
+    if res_q:
+        findings.append(("WARN", f"Direct rhetorical question(s) ('?') in Results ({len(res_q)} hit(s), e.g. '{res_q[0].strip()[:85]}'; 0.0% in Nature/Nat Cancer, only 1.5% across 1,464 CNS Results!). Convert into embedded declarative inquiry ('To determine whether...', 'We next asked whether...')."))
 
     scan_chinglish(text, findings)
     return findings
@@ -1203,6 +1257,31 @@ def audit_discussion(text: str, spec: dict, journal: str):
     d_bt = _find_prose_backticks(text)
     if d_bt:
         findings.append(("WARN", f"Markdown code backticks leaked into Discussion ({d_bt[:5]}); use plain publication typography."))
+    # 6-Layer Information-Abstraction Pyramid in Discussion: Zero um sub-ranges, >=3 cohort/slide numerical recaps (0.61%), or specific AI model brand names!
+    d_plain = re.sub(r"\$\^\{[^}]+\}\$|\$_\{[^}]+\}\$|\*\*|\*|`", "", text)
+    d_um = re.findall(r"\b\d+(?:\.\d+)?(?:\s*[-–]?\s*to\s*[-–]?\s*\d+(?:\.\d+)?|\s*[-–]\s*\d+(?:\.\d+)?)?\s*[-–]?\s*(?:µm|μm|um)\b", d_plain, re.I)
+    d_um_range = [x for x in d_um if re.search(r"(?:to|[–\-]\s*\d)", x, re.I)]
+    if len(d_um) >= 2 or d_um_range:
+        findings.append(("WARN", f"Granular micrometer range/spec(s) in Discussion ({d_um[:5]}; only 5.0% of 1,464 CNS Discussions). Use conceptual microanatomy ('steep perivascular gradients', 'localized niches') instead of repeating exact um ranges!"))
+    d_recap_sents = [
+        s for s in split_sents(d_plain)
+        if len(re.findall(r"\b\d+\s+(?:external|independent|paired|multicent\w+|single[- ]stain|validation|TCGA|patient|biops|slide|cohort|hospital|tumou?r)", s, re.I)) >= 3
+    ]
+    if d_recap_sents:
+        findings.append(("WARN", f"Multi-cohort numerical roll-call recap in Discussion ({len(d_recap_sents)} sentence(s), e.g. '{d_recap_sents[0][:95]}...'; only 0.61% of 1,464 CNS Discussions!). Elevate into conceptual generality ('across independent multi-centre cohorts') rather than re-listing slide/hospital/biopsy counts!"))
+    if journal != "nat_methods":
+        d_brands = sorted(set(re.findall(r"\b(?:UNI2?(?:-h)?|Prov-GigaPath|H-optimus-0|phikon-v2|Virchow2?|CTransPath|CONCH|MUSK)\b", d_plain)))
+        if d_brands:
+            findings.append(("WARN", f"Specific pretrained AI model brand name(s) in Discussion ({d_brands}); refer to the conceptual class ('pathology foundation models') at Discussion altitude!"))
+    d_glitch = re.findall(r"\b(two-batch\s+\w+\s+RNA-seq|sparse\s+\d+[- ]?(?:µm|μm|um)|library-batch|multi-scanner)\b", d_plain, re.I)
+    if d_glitch:
+        findings.append(("WARN", f"Minor wet-lab/assay housekeeping glitch(es) in Discussion ({d_glitch[:4]}; 0.00% of 1,464 CNS Discussions). Focus Discussion Limitations on biological, mechanistic & clinical scope rather than library-batch or scanner housekeeping!"))
+    d_badges = re.findall(r"\b(zero-conflict|zero-retraining|zero-stroma|single-backbone|native\s+\d+[- ]?(?:µm|μm|um)|pure\s+[A-Z][A-Z0-9\-]{2,}|held-out\s+temporal)\b", d_plain, re.I)
+    if len(d_badges) >= 2:
+        findings.append(("WARN", f"Engineering/platform qualifier badges in Discussion ({len(d_badges)} hits: {sorted(set(x.lower() for x in d_badges))[:5]}); elevate into plain biological & clinical prose!"))
+    d_q = re.findall(r"[^.!?\n]{10,320}\?(?:\s|$)", re.sub(r"https?://\S+", "", d_plain))
+    if d_q:
+        findings.append(("WARN", f"Direct rhetorical question(s) ('?') in Discussion ({len(d_q)} hit(s); only 1.7% of 1,464 CNS Discussions!). Frame open questions declaratively ('A key unresolved question is whether...')."))
     # Discussion Multi-Paragraph 'First, ... Second, ...' Enumeration & Epistemic Nuance Checks (1,401 papers: >=3 enum paras = 0.0-0.1%!)
     enum_paras = sum(1 for p in paras if re.search(r"\bFirst,", p) and re.search(r"\bSecond,", p))
     if enum_paras >= 2:
@@ -1291,6 +1370,25 @@ def _audit_single_caption(text: str, spec: dict, journal: str, prefix: str = "")
     cap_bt = _find_prose_backticks(text)
     if cap_bt:
         findings.append(("WARN", f"{prefix}Markdown code backticks inside Figure Legend ({len(cap_bt)} hits, e.g. {cap_bt[:4]}); use plain publication typography."))
+    # 6-Layer Information-Abstraction Pyramid in Captions (0.00% across 1,421 published CNS captions!)
+    cap_preproc = sorted(set(re.findall(r"\b(?:decontX|SoupX|CellBender|Harmony|VALIS|Cellpose|InstanSeg|scDblFinder)(?:[- ]corrected|[- ]integrated|[- ]registered)?\b", plain, re.I)))
+    if cap_preproc:
+        findings.append(("WARN", f"{prefix}Preprocessing/pipeline tool name(s) in Caption ({cap_preproc}; 0.00% of 1,421 CNS captions). Keep captions visually biological and move preprocessing tools to Methods!"))
+    cap_panel_id = re.findall(r"\bPanel\s+[1-4]\b", plain)
+    if cap_panel_id:
+        findings.append(("WARN", f"{prefix}Internal staining-round label(s) in Caption ({sorted(set(cap_panel_id))}; 0.00% of 1,421 CNS captions). Write 'multiplex immunohistochemistry' / 'multiplex fluorescence microscopy' without internal 'Panel 2' lab numbers!"))
+    cap_exact6 = re.findall(r"\b\d{1,3},\d{3}(?:,\d{3})?\s+(?:[a-z0-9\-]+\s+){0,2}(?:cells|nuclei|bins|spots|tiles)\b", plain, re.I)
+    if cap_exact6:
+        findings.append(("WARN", f"{prefix}Exact unrounded multi-thousand cell/nuclei/bin count(s) in Caption ({cap_exact6[:3]}; 0.00% of 1,421 CNS captions). Report biological n (patients/tumours) or rounded scale instead of raw terminal cell counts!"))
+    cap_alg_jargon = re.findall(r"(?:\bUnbiased\s+\d+\s*[×x]\s*\d+\b|\bheterotypic\s+proximity\s+matrix\b|\bJaccard\s+consensus\s+heatmap\s+of\s+\d+\b|\bof\s+\d+\s+NMF\b)", plain, re.I)
+    if cap_alg_jargon:
+        findings.append(("WARN", f"{prefix}Algorithmic/boilerplate matrix phrasing in Caption ({cap_alg_jargon[:3]}; 0.00% of 1,421 CNS captions). Replace with plain visual biology (e.g. 'Heatmap of spatial proximity between major cell lineages', 'Heatmap of pairwise gene-set similarity')!"))
+    cap_pts = sorted(set(re.findall(r"\bpt\d+(?:[-_](?:pre|post\d*))?\b", plain, re.I)))
+    if cap_pts:
+        findings.append(("WARN", f"{prefix}Raw patient/specimen ID(s) in Caption ({cap_pts[:5]}; 0.00% of 1,421 CNS captions). Write 'a responder (top) and a non-responder (bottom)' and keep sample IDs in Source Data / Supplementary Table 1!"))
+    cap_badges = sorted(set(re.findall(r"\b(zero-conflict|zero-retraining|zero-stroma|zero-leakage|single-backbone|strict\s+(?:vessels|epithelial|endothelial|zero-conflict)|locked\s+(?:temporal|r\s*=)|unseen\s+(?:temporal\s+)?validation|pure\s+[A-Z][A-Z0-9\-]{2,})\b", plain, re.I)))
+    if cap_badges:
+        findings.append(("WARN", f"{prefix}Engineering/defensive qualifier badge(s) in Caption ({cap_badges[:4]}; 0.00% of 1,421 CNS captions). Use clean visual-biological labels ('multiplex imaging', 'independent validation', 'tumour vessels')!"))
     return findings
 
 
@@ -1341,44 +1439,103 @@ def audit_in_brief(text: str, spec: dict, journal: str):
 
 def audit_methods(text: str, spec: dict, journal: str):
     findings = []
-    wc = count_words(text)
-    passive = len(re.findall(r"\b(was|were)\s+[a-z]+(ed|en|wn|pt|lt)\b", text, re.I))
-    active_we = len(re.findall(r"\bwe\s+[a-z]+(ed|d)\b", text, re.I))
-    findings.append(("INFO", f"Methods: {wc} words | Past-passive ({passive}) vs Active 'we' ({active_we})."))
+    # Strip trailing Methods References block if present so bibliography does not inflate Methods word count
+    body = re.split(r"(?m)^#{1,2}\s*(?:Methods\s+)?References\b", text, maxsplit=1)[0].strip()
+    wc = count_words(body)
+    body_k = max(0.5, wc / 1000.0)
+    passive = len(re.findall(r"\b(was|were)\s+[a-z]+(ed|en|wn|pt|lt)\b", body, re.I))
+    active_we = len(re.findall(r"\bwe\s+[a-z]+(ed|d)\b", body, re.I))
+    findings.append(("INFO", f"Methods body: {wc} words | Past-passive ({passive}) vs Active 'we' ({active_we})."))
     if active_we > 0 and passive / max(1, active_we) < 2.0 and wc > 200:
         findings.append(("WARN", f"Active 'we' ratio is high ({passive}:{active_we}); CNS Methods average 9.89:1 past-passive dominance (retrieve verified past-passive blocks from references/07 Parts 3-5, 23 modules)."))
-    if re.search(r"\b(patient|human|biopsy|clinical|cohort|tumor specimen)\b", text, re.I) and not re.search(r"\b(irb|institutional review board|ethics committee|helsinki|informed consent)\b", text, re.I):
+
+    # Nature-Series Reproducible-Conciseness Gate (n=135 Nature family: Nat Commun med=3,272w, Nat Cancer=3,418w; sent med=20w, mean=22.1w, >45w=4.9%; cat.no. med=0.0/1kw, P90=1.03/1kw)
+    sf = spec.get("style_family", "nature")
+    m_cap = 7200 if sf == "cell" else (4000 if sf == "science" else (6200 if journal in ("nature", "nat_med", "nat_methods") else 4800))
+    if wc > m_cap:
+        findings.append(("WARN", f"Overly long Methods section for {journal} ({wc}w > {m_cap}w; published Nat Commun med=3,272w, Nat Cancer=3,418w). Apply the 3-Tier Reproducible-Conciseness Law (07 Part 0): compress routine commercial/generic steps ('according to the manufacturer's instructions', 'as previously described', 'with default parameters') and offload reagent catalogs, sample-ID exclusion logs & multi-cohort lists to Supplementary Tables / code repo!"))
+
+    if re.search(r"\b(patient|human|biopsy|clinical|cohort|tumor specimen|tumour specimen)\b", body, re.I) and not re.search(r"\b(irb|institutional review board|ethics committee|helsinki|informed consent)\b", body, re.I):
         findings.append(("FAIL", "Human specimens mentioned without IRB/ethics approval and written informed consent disclosure."))
-    if re.search(r"\b(mouse|mice|murine|xenograft|pdx)\b", text, re.I) and not re.search(r"\b(iacuc|animal care|ethics committee|institutional animal)\b", text, re.I):
+    if re.search(r"\b(mouse|mice|murine|xenograft|pdx)\b", body, re.I) and not re.search(r"\b(iacuc|animal care|ethics committee|institutional animal)\b", body, re.I):
         findings.append(("FAIL", "Animal experiments mentioned without IACUC / institutional animal ethics approval."))
-    if re.search(r"\b(cell line|hepg2|hela|a549|mcf7|hek293|rt4|t24|mb49|cultured in dmem|rpmi|mccoy)\b", text, re.I):
-        has_myco = bool(re.search(r"\bmycoplasma\b", text, re.I))
-        has_str = bool(re.search(r"\b(str profiling|str authenticat|short tandem repeat|authenticated by str|cell line authentication)\b", text, re.I))
+    if re.search(r"\b(cell line|hepg2|hela|a549|mcf7|hek293|rt4|t24|mb49|cultured in dmem|rpmi|mccoy)\b", body, re.I):
+        has_myco = bool(re.search(r"\bmycoplasma\b", body, re.I))
+        has_str = bool(re.search(r"\b(str profiling|str authenticat|short tandem repeat|authenticated by str|cell line authentication)\b", body, re.I))
         if not has_myco or not has_str:
             missing_cl = [x for x, ok in [("STR authentication", has_str), ("mycoplasma testing", has_myco)] if not ok]
             findings.append(("WARN", f"Cell lines mentioned without {' and '.join(missing_cl)} disclosure(s)."))
-    if re.search(r"\b(seurat|scanpy|cell ranger|deseq2|harmony|star|bwa|gatk|cellchat|python|r\b)\b", text, re.I) and not re.search(r"\bv?\d+\.\d+(?:\.\d+)?\b", text):
+    if re.search(r"\b(seurat|scanpy|cell ranger|deseq2|harmony|star|bwa|gatk|cellchat|python|r\b)\b", body, re.I) and not re.search(r"\bv?\d+\.\d+(?:\.\d+)?\b", body):
         findings.append(("FAIL", "Bioinformatics software cited without exact version numbers (e.g., Seurat v4.3.0, R v4.3.2)."))
-    if wc > 400 and not re.search(r"\b(data availability|code availability|github|zenodo|gse\d+|hra\d+|egas\d+|prjna\d+)\b", text, re.I):
+    if wc > 400 and not re.search(r"\b(data availability|code availability|github|zenodo|gse\d+|hra\d+|egas\d+|prjna\d+)\b", body, re.I):
         findings.append(("WARN", "No Data/Code Availability statement or repository accession (GEO/GSA/EGA/GitHub/Zenodo) detected."))
-    if spec.get("style_family") == "cell" and wc > 500 and not re.search(r"key resources table|resource availability|quantification and statistical analysis", text, re.I):
+    if sf == "cell" and wc > 500 and not re.search(r"key resources table|resource availability|quantification and statistical analysis", body, re.I):
         findings.append(("WARN", "Cell Press STAR Methods requires 'KEY RESOURCES TABLE', 'RESOURCE AVAILABILITY', and 'QUANTIFICATION AND STATISTICAL ANALYSIS'."))
-    if spec.get("style_family") == "nature" and re.search(r"key resources table", text, re.I):
+    if sf == "nature" and re.search(r"key resources table", body, re.I):
         findings.append(("WARN", f"Cell Press 'Key Resources Table' detected inside a {journal} Methods file; Nature Portfolio uses a Reporting Summary + Supplementary Tables (remove KRT cross-references from prose before submission)."))
-    mu, mm, _ = extract_citations(text)
+    mu, mm, _ = extract_citations(body)
     if wc >= 1500 and len(mu) < 8:
         findings.append(("WARN", f"Methods section ({wc}w) has only {len(mu)} inline citation(s); Nature Portfolio allocates ~32.4% of total refs (15-27 refs) to Methods software, databases & protocols!"))
-    placeholders = re.findall(r"\[(?:Supplier|Cat#|TODO|Zenodo DOI|GEO / GSA|accession placeholder)[^\]]*\]", text, re.I)
+    placeholders = re.findall(r"\[(?:Supplier|Cat#|TODO|Zenodo DOI|GEO / GSA|accession placeholder)[^\]]*\]", body, re.I)
     if placeholders:
         findings.append(("WARN", f"Unfilled submission placeholder(s) detected in Methods ({len(placeholders)}): {placeholders[:5]} — fill prior to submission."))
-    m_clean = re.sub(r"\$\^\{[^}]+\}\$|\$_\{[^}]+\}\$|\*\*|\*|`", "", text)
-    m_banned = re.findall(r"\b(quarantined|audited|audits?|zero[- ]leakage|outcome[- ]blind|zero[- ]outcome[- ]peeking|over[- ]optimistic|locked\s+(?:strictly|patient|five[- ]fold|28|parameter))\b", m_clean, re.I)
+
+    # Prose cleanliness, sentence overload, inline catalog-number spam, routine-protocol compression & ID/outcome leaks
+    m_bt = _find_prose_backticks(body)
+    if m_bt:
+        findings.append(("WARN", f"Markdown code backticks (`...`) leaked into Methods prose ({len(m_bt)} hits: {m_bt[:6]}); strip all backticks from manuscript prose."))
+    m_clean = re.sub(r"\$\^\{[^}]+\}\$|\$_\{[^}]+\}\$|\*\*|\*|`", "", body)
+    m_banned = re.findall(
+        r"\b(quarantined|audited|audits?|zero[- ]leakage|zero[- ]conflict|zero[- ]retraining|outcome[- ]blind|zero[- ]outcome[- ]peeking|over[- ]optimistic|stability\s+locking|unconditionally\s+discarded|parameter[- ]free|locked\s+(?:strictly|patient|five[- ]fold|\d+[- ]?(?:µm|um)|parameter))\b",
+        m_clean,
+        re.I,
+    )
     if m_banned:
-        findings.append(("WARN", f"AI/defensive jargon leaked into Methods ({len(m_banned)} hits: {sorted(set(x.lower() for x in m_banned))[:6]}); use standard scientific wording ('independent validation', 'evaluated', 'fixed/predefined')."))
-    m_sents = split_sents(m_clean)
-    m_monsters = [len(s.split()) for s in m_sents if len(s.split()) > 75]
-    if m_monsters:
-        findings.append(("WARN", f"{len(m_monsters)} monster sentence(s) >75w in Methods (max={max(m_monsters)}w); split dense cohort/parameter lists into crisp sentences or a Supplementary Table."))
+        findings.append(("WARN", f"Defensive/over-engineered audit jargon in Methods ({len(m_banned)} hits: {sorted(set(x.lower() for x in m_banned))[:6]}); describe what was done neutrally ('independent validation', 'evaluated', 'fixed/predefined')."))
+
+    # Inline routine catalog-number spam (real Nature OA med=0.0/1kw, P90=1.03/1kw; Cell KRT puts cat# in table)
+    m_no_tbl = "\n".join(ln for ln in m_clean.splitlines() if not ln.strip().startswith("|"))
+    cat_hits = re.findall(r"\b(?:cat\.?\s*no\.?|cat#|catalog(?:ue)?\s*(?:no\.?|number|#))\b", m_no_tbl, re.I)
+    cat_rate = round(len(cat_hits) / body_k, 2)
+    if len(cat_hits) >= 6 and cat_rate > 2.5:
+        findings.append(("WARN", f"Inline catalog-number spam in Methods prose ({len(cat_hits)} hits = {cat_rate}/1kw vs real Nature med=0.0, P90=1.03/1kw). Move routine media/buffer/kit/antibody catalogue numbers (DMEM, FBS, PBS, trypsin, TRIzol, SYBR Green, etc.) into Supplementary Table / KRT!"))
+
+    # Routine-protocol compression check on long Methods (>2,500w)
+    comp_anchors = re.findall(
+        r"\b(?:(?:according to|following|per)\s+the\s+manufacturer'?s?\s+(?:instructions|protocol|guidelines)|as\s+(?:previously\s+described|described\s+previously|reported\s+previously)|with\s+default\s+(?:parameters|settings)|Briefly,|In brief,)\b",
+        m_clean,
+        re.I,
+    )
+    generic_cookbook = re.findall(
+        r"\b(?:xylene\s+deparaffin|graded\s+ethanol\s+rehydrat|NormalizeData.{0,20}10,000|variance[- ]stabilis\w+\s+transformation|passaged\s+using\s+0\.25%\s+trypsin|chloroform\s+substitute|endogenous\s+peroxidase\s+quenching)\b",
+        m_clean,
+        re.I,
+    )
+    if wc > 2500 and len(generic_cookbook) >= 3 and len(comp_anchors) < 3:
+        findings.append(("WARN", f"Generic textbook/cookbook steps spelled out without standard compression ({len(generic_cookbook)} routine steps vs only {len(comp_anchors)} compression anchor(s) like 'according to the manufacturer's instructions' / 'as previously described' / 'with default parameters'). Summarize standard kits & pipelines in 1-2 sentences and state only study-specific deviations!"))
+
+    # Per-patient/per-slide raw ID dump & Results-outcome leaks inside Methods
+    raw_pt_ids = sorted(set(re.findall(r"\bpt\d+(?:[-_](?:pre|post\d*))?\b", m_clean, re.I)))
+    if len(raw_pt_ids) >= 5:
+        findings.append(("WARN", f"Per-patient/per-slide raw ID list recited in Methods prose ({len(raw_pt_ids)} IDs: {raw_pt_ids[:6]}...). Summarize exclusion counts in 1-2 sentences and move per-sample ID logs to Supplementary Table 1!"))
+    res_leak = re.findall(r"\b(?:AUROC\s*=\s*0\.\d+|median\s+\d+\.\d+\s*(?:µm|um)|PC\d+\s*=\s*\d+\.\d+%|P\s*=\s*0\.\d{2,})\b", m_clean)
+    if len(res_leak) >= 4:
+        findings.append(("WARN", f"Results-style numerical outcomes leaked into Methods ({len(res_leak)} hits: {res_leak[:5]}). Methods should specify HOW analyses were run; keep quantitative outcomes in Results/Figures/Supplementary Tables!"))
+
+    # Sentence length & wall-sentence check (real Nature Methods: med=20.0w, mean=22.1w, >45w=4.9%, >60w=1.1%)
+    m_sents = [s for s in split_sents(m_no_tbl) if len(s.split()) >= 5]
+    if m_sents:
+        m_lens = [len(s.split()) for s in m_sents]
+        m_mean = round(sum(m_lens) / len(m_lens), 1)
+        m_med = round(sorted(m_lens)[len(m_lens) // 2], 1)
+        m_gt45 = sum(1 for x in m_lens if x > 45)
+        m_gt45_pct = round(100.0 * m_gt45 / len(m_lens), 1)
+        m_monsters = [x for x in m_lens if x > 75]
+        findings.append(("INFO", f"Methods sentence rhythm: {len(m_lens)} sents | med={m_med}w, mean={m_mean}w (Nature med=20w, mean=22.1w) | >45w={m_gt45_pct}% (Nature 4.9%) | max={max(m_lens)}w."))
+        if m_mean > 29.0 or m_gt45_pct > 13.0:
+            findings.append(("WARN", f"Dense/overloaded Methods sentences (mean={m_mean}w, >45w={m_gt45_pct}% vs real Nature mean=22.1w, >45w=4.9%). Split multi-cohort/multi-parameter mega-sentences and offload inventories to Supplementary Tables!"))
+        if m_monsters:
+            findings.append(("WARN", f"{len(m_monsters)} monster sentence(s) >75w in Methods (max={max(m_monsters)}w); split dense cohort/parameter lists into crisp sentences or a Supplementary Table."))
     return findings
 
 
