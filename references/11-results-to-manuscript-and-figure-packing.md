@@ -44,8 +44,8 @@ python scripts/audit_manuscript.py plan-figures --journal nature --input draft_s
 
 | Chart Type (`chart_type` key) | Minimum Readable `(W × H mm)` | Typical Row Slot (`180 mm` wide) | Space-Saving `sci-plot` Upgrade When Tight |
 | :--- | :---: | :---: | :--- |
-| `schematic` / `working_model` | **`88 × 46 mm`** *(or full-width `176 × 42`)* | 1/2 or Full row | Biological cell/organ vector art (never plain text-boxes!) |
-| `mouse_timeline_schematic` / `cell_assay_schematic` / `spatial_workflow_schematic` | **`88 × 28`** / **`64 × 34`** / **`76 × 38 mm`** | Compact top strip (`15–20%` H) | High-clarity *in vivo* dosing timeline (`Day 0→14→21`), *in vitro* assay setup, or spatial distance-ring workflow (`52–59%` of CNS papers use `≥2` schematics!) |
+| `schematic` / `working_model` | **`165–177 × 70–85 mm`** *(or half-row `88 × 46`)* | Full or 1/2 row | BioRender / Illustrator vector art (cite in text first + reserve `1:1 mm` placeholder!) |
+| `mouse_timeline_schematic` / `cell_assay_schematic` / `spatial_workflow_schematic` | **`76–90 × 28–44`** / **`62–72 × 28–34`** / **`76–112 × 36–42 mm`** | Compact strip (`15–22%` H) | *In vivo* dosing timeline, *in vitro* assay setup, or spatial/CN workflow (`add_schematic_placeholder()` / `plot_schematic_placeholder_r()` when BioRender art pending!) |
 | **`hero_pathology_strip` / `hero_mif_codex_panel` / `hero_radiology_mri_ct`** | **`174–180 × 66–78 mm`** *(Full-Width Hero Band!)* | **Full row (`35–45%` height!)** | Never squish! Multi-group H&E/IHC/mIF + zoom or Pre/Post MRI/CT (`create_visual_hero_layout()`) |
 | **`pathology_he_ihc` / `mif_hero` / `radiology_mri_ct` / `gross_tumor_ivis`** | **`115 × 58–68 mm`** *(2/3-Width Visual Hero!)* | **2/3 row** (pair w/ 1/3 quant!) | Representative H&E/mIF/MRI/excised tumors with ruler; never shrink `< 80 mm` wide! |
 | `spatial_zoom_mif` / `histology` / `ihc` / `organoid_microscopy` / `western_blot` | **`86–88 × 52–60 mm`** | **1/2 row** | Minimum readable single-FOV histology/organoid/blot; move single-channel splits & extra patient slides to Supp |
@@ -83,7 +83,7 @@ Whenever a Main Figure exceeds `H_max` (e.g., packed height `> 220 mm` in *Natur
 Before locking `storyboard.json`, verify all 5 items (full rules in [`10`](./10-figure-and-supplement-architecture.md) §5 & [`15`](./15-journal-format-and-standards-matrix.md)):
 1. **Anti-Sparse**: Every Main Fig has ≥1 real visual Hero or high-density composite (`52–72%` white; flag `>76%`); primary survival uses `km_risk_table`; `0` dropped real visuals on disk.
 2. **Relaxed Supp/ED**: Keep Supp/ED clean (`≤88%` white, unadorned small-`n` scatters — no KDE padding); merge only fragmented `≤4`-panel `<50%`-height siblings.
-3. **Multi-Figure Schematics**: Include compact `mouse_timeline_schematic` / `cell_assay_schematic` / `spatial_workflow_schematic` where needed, with 100% numeric match to data panels and physically drawn scale bars.
+3. **BioRender-First Multi-Figure Schematics (Cite First → Reserve `1:1 mm` Placeholder)**: Assign exact panel letters for `study_design`, `mouse_timeline_schematic`, `cell_assay_schematic`, `spatial_workflow_schematic`, and `working_model` BEFORE drafting so Results text & Figure Legends already cite them cleanly; during Main Figure layout, either tight-crop the user's BioRender `.pdf`/`.ai` OR insert a clean `1:1 mm` dashed placeholder (`add_schematic_placeholder()` / `plot_schematic_placeholder_r()`) — NEVER crude code box-and-arrow flowcharts — and cross-check 100% numeric & spelling sync once BioRender art is dropped in.
 4. **Zero LLM Image Generation + R-First `sci-plot`**: Ban direct LLM/diffusion image generation for ALL plots, plates, real images, and schematics; hand off to `sci-plot` (R-first when available/data-native, Python for `.h5ad`/Python-native).
 5. **Plate QA**: Run `python sci_plot_py.py --audit-plate <assembled_dir> --journal <target>`.
 

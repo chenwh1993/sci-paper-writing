@@ -1235,6 +1235,34 @@ def audit_results(text: str, spec: dict, journal: str):
     if res_q:
         findings.append(("WARN", f"Direct rhetorical question(s) ('?') in Results ({len(res_q)} hit(s), e.g. '{res_q[0].strip()[:85]}'; 0.0% in Nature/Nat Cancer, only 1.5% across 1,464 CNS Results!). Convert into embedded declarative inquiry ('To determine whether...', 'We next asked whether...')."))
 
+    # Senior-PI Craft Guards (empirically 0.00% in 200 real CNS Results!)
+    res_in_data = re.findall(
+        r"(?:^|\.\s+|\n)(?:On\s+(?:pre-?treatment|post-?treatment|baseline|multiplex|tissue|whole-slide)\s+(?:multiplex\s+)?(?:images?|sections?|slides?)|"
+        r"In\s+(?:pre-?treatment|post-?treatment|dissociated|our)\s+(?:scRNA-?seq|snRNA-?seq|spatial|transcriptomic)\s+(?:profiles?|data|datasets?))\b",
+        clean_res, re.I,
+    )
+    if res_in_data:
+        findings.append(("WARN", f"Biology placed 'on images / in data' in Results ({len(res_in_data)} hit(s): {[x.strip().lstrip('.') for x in res_in_data[:3]]}; 0.00% of 200 CNS Results!). Phenomena occur inside tumours, the TME, or patients—cite assays strictly as HOW you measured ('as resolved by mIHC'; references/16 §0.3)!"))
+    res_bad_subj = re.findall(
+        r"(?:^|\.\s+|\n)(?:(?:CR|Non-CR|Responding|Non-responding|Baseline|Pre-?treatment|Post-?treatment|Tumou?r)\s+(?:biopsies|samples|sections|slides))\s+(?:showed|exhibited|displayed|had|contained|were\s+(?:enriched|depleted))\b",
+        clean_res, re.I,
+    )
+    if res_bad_subj:
+        findings.append(("WARN", f"Specimen/biopsy used as biological subject in Results ({len(res_bad_subj)} hit(s): {[x.strip().lstrip('.') for x in res_bad_subj[:3]]}; 0.00% of 200 CNS Results!). Make cells, tumours, niches, or patients the grammatical subject (references/16 §0.3)!"))
+    res_colons = [s for s in split_sents(clean_res) if re.search(r"[a-z]{3,}:\s+[a-z]", s) and not re.search(r"(?:ratio|fold|1:\d|\d:\d|https?:)", s, re.I)]
+    if len(res_colons) >= 3:
+        findings.append(("WARN", f"Mid-sentence explanation colons (':') in Results ({len(res_colons)} sentence(s); CNS median=0/paper, e.g. '{res_colons[0][:75]}...'). Split definition/explanation sentences cleanly into two separate sentences (references/16 §0.3c)."))
+    res_italic_plus = re.findall(r"\*[A-Z][A-Z0-9\-]{2,}\*\s*\+", "\n".join(prose_lines))
+    if res_italic_plus:
+        findings.append(("WARN", f"'+' attached directly to italicized gene symbol(s) in Results ({sorted(set(res_italic_plus))[:5]}). Keep baseline '+'/'-' for upright proteins/lineages ('CD8+ T cells') and write '*GENE*-expressing [cells]' or '*GENE*-low' for italic genes (references/16 §0.3c)!"))
+    res_wet_qc = re.findall(r"\b(?:matched\s+for\s+sequencing\s+depth|for\s+\d+\s*(?:h|hr|hrs|hours)\s+at\s+\d+)\b", clean_res, re.I)
+    if res_wet_qc:
+        findings.append(("WARN", f"Wet-lab incubation or QC covariate detail leaked into Results ({res_wet_qc[:4]}; 0.00% of 200 CNS Results). Move incubation timing and depth-matching covariates to Methods/Captions!"))
+    res_pi_hype = re.findall(r"\b(?:exposes?\s+a\s+layer\s+invisible|reconciling\s+molecular\s+depth)\b", clean_res, re.I)
+    n_rob = len(re.findall(r"\brobustly\b", clean_res, re.I))
+    if res_pi_hype or n_rob >= 2:
+        findings.append(("WARN", f"Promotional AI-cliche phrasing in Results (phrases={res_pi_hype[:3]}, 'robustly'={n_rob}x). Prefer calm senior-PI verbs ('indicate', 'suggest', 'appear to', 'are consistent with'; references/16 §0.3c)."))
+
     scan_chinglish(text, findings)
     return findings
 
